@@ -1,0 +1,104 @@
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion,
+  Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos,
+  Cournapeau, Brucher, Perrot, and Duchesnay]{pedregosa2011scikit}
+Fabian Pedregosa, Ga{\"e}l Varoquaux, Alexandre Gramfort, Vincent Michel,
+  Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron
+  Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau,
+  Matthieu Brucher, Matthieu Perrot, and {\'E}douard Duchesnay.
+\newblock Scikit-learn: Machine learning in {Python}.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830,
+  2011.
+
+\bibitem[Neal(1996)]{neal1996bayesian}
+Radford~M. Neal.
+\newblock \emph{Bayesian Learning for Neural Networks}, volume 118 of
+  \emph{Lecture Notes in Statistics}.
+\newblock Springer, New York, 1996.
+\newblock \doi{10.1007/978-1-4612-0745-0}.
+
+\bibitem[Cho and Saul(2009)]{ChoSaul2009}
+Youngmin Cho and Lawrence~K Saul.
+\newblock Kernel methods for deep learning.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2009.
+
+\bibitem[Lee et~al.(2018)Lee, Bahri, Novak, Schoenholz, Pennington, and
+  Sohl-Dickstein]{LeeEtAl2018}
+Jaehoon Lee, Yasaman Bahri, Roman Novak, Samuel~S Schoenholz, Jeffrey
+  Pennington, and Jascha Sohl-Dickstein.
+\newblock Deep neural networks as gaussian processes.
+\newblock In \emph{International Conference on Learning Representations}, 2018.
+
+\bibitem[Matthews et~al.(2018)Matthews, Rowland, Hron, Turner, and
+  Ghahramani]{MatthewsEtAl2018}
+Alexander G de~G Matthews, Mark Rowland, Jiri Hron, Richard~E Turner, and
+  Zoubin Ghahramani.
+\newblock Gaussian process behaviour in wide deep neural networks.
+\newblock In \emph{International Conference on Learning Representations}, 2018.
+
+\bibitem[Williams(1996)]{Williams1996}
+Christopher K~I Williams.
+\newblock Computing with infinite networks.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 1996.
+
+\bibitem[Rich et~al.(2014)Rich, Liaw, and Lee]{rich2014large}
+P~Dylan Rich, Hua-Peng Liaw, and Albert~K Lee.
+\newblock Large environments reveal the statistical structure governing
+  hippocampal representations.
+\newblock \emph{Science}, 345\penalty0 (6198):\penalty0 814--817, 2014.
+
+\bibitem[Maimon et~al.(2026)]{maimon2026ca1}
+Shir~R Maimon et~al.
+\newblock Ca1 place-field statistics on long linear tunnels in flying bats.
+\newblock \emph{Nature}, 2026.
+\newblock Linear-track CA1 rate maps analyzed in this manuscript; full citation
+  details to be finalized before submission.
+
+\bibitem[Harris et~al.(2020)Harris, Millman, van~der Walt, Gommers, Virtanen,
+  Cournapeau, Wieser, Taylor, Berg, Smith, Kern, Picus, Hoyer, van Kerkwijk,
+  Brett, Haldane, del R{\'i}o, Wiebe, Peterson, G{\'e}rard-Marchant, Sheppard,
+  Reddy, Weckesser, Abbasi, Gohlke, and Oliphant]{harris2020array}
+Charles~R. Harris, K.~Jarrod Millman, St{\'e}fan~J. van~der Walt, Ralf Gommers,
+  Pauli Virtanen, David Cournapeau, Eric Wieser, Julian Taylor, Sebastian Berg,
+  Nathaniel~J. Smith, Robert Kern, Matti Picus, Stephan Hoyer, Marten~H. van
+  Kerkwijk, Matthew Brett, Allan Haldane, Jaime~Fern{\'a}ndez del R{\'i}o, Mark
+  Wiebe, Pearu Peterson, Pierre G{\'e}rard-Marchant, Kevin Sheppard, Tyler
+  Reddy, Warren Weckesser, Hameer Abbasi, Christoph Gohlke, and Travis~E.
+  Oliphant.
+\newblock Array programming with {NumPy}.
+\newblock \emph{Nature}, 585:\penalty0 357--362, 2020.
+\newblock \doi{10.1038/s41586-020-2649-2}.
+
+\bibitem[Virtanen et~al.(2020)Virtanen, Gommers, Oliphant, Haberland, Reddy,
+  Cournapeau, Burovski, Peterson, Weckesser, Bright, van~der Walt, Brett,
+  Wilson, Millman, Mayorov, Nelson, Jones, Kern, Larson, Carey, Polat, Feng,
+  Moore, VanderPlas, Laxalde, Perktold, Cimrman, Henriksen, Quintero, Harris,
+  Archibald, Ribeiro, Pedregosa, van Mulbregt, and
+  Contributors]{virtanen2020scipy}
+Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, Matt Haberland, Tyler Reddy,
+  David Cournapeau, Evgeni Burovski, Pearu Peterson, Warren Weckesser, Jonathan
+  Bright, St{\'e}fan~J. van~der Walt, Matthew Brett, Joshua Wilson, K.~Jarrod
+  Millman, Nikolay Mayorov, Andrew R.~J. Nelson, Eric Jones, Robert Kern, Eric
+  Larson, C.~J. Carey, {\.{I}}lhan Polat, Yu~Feng, Eric~W. Moore, Jake
+  VanderPlas, Denis Laxalde, Josef Perktold, Robert Cimrman, Ian Henriksen,
+  E.~A. Quintero, Charles~R. Harris, Anne~M. Archibald, Ant{\^o}nio~H. Ribeiro,
+  Fabian Pedregosa, Paul van Mulbregt, and SciPy~1.0 Contributors.
+\newblock {SciPy} 1.0: Fundamental algorithms for scientific computing in
+  {Python}.
+\newblock \emph{Nature Methods}, 17:\penalty0 261--272, 2020.
+\newblock \doi{10.1038/s41592-019-0686-2}.
+
+\bibitem[Hunter(2007)]{hunter2007matplotlib}
+John~D. Hunter.
+\newblock Matplotlib: A 2d graphics environment.
+\newblock \emph{Computing in Science \& Engineering}, 9\penalty0 (3):\penalty0
+  90--95, 2007.
+\newblock \doi{10.1109/MCSE.2007.55}.
+
+\end{thebibliography}

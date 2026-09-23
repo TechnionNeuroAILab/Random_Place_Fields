@@ -1,0 +1,478 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+% ----------------------------
+% Macros
+% ----------------------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Dz}{\mathcal{D}z}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\diag}{\mathrm{diag}}
+
+\newcommand{\tanhop}{\mathrm{tanh}}
+\newcommand{\erf}{\mathrm{erf}}
+
+% Standard Gaussian measure
+\newcommand{\Gmeasure}{\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\,\mathrm{d}z}
+
+% ----------------------------
+% Theorem environments
+% ----------------------------
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+% ----------------------------
+% Title
+% ----------------------------
+\title{Correlation Propagation in Sparse and Very Sparse Random Neural Networks with Tanh Activations}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cho and Saul (2009) introduced a family of kernels (arc-cosine kernels) that emulate large multilayer neural networks with one-sided polynomial activations and derived explicit depth recursions for the induced similarity (correlation) between inputs across layers.
+In this note we rework the corresponding ``correlation across layers'' analysis for networks with (i) smooth saturating nonlinearities such as $\tanh$ and (ii) sparse connectivity, including the very sparse regime of fixed in-degree (fixed fan-in) random graphs.
+We provide (a) a formal kernel recursion in the large-fan-in sparse limit, coinciding with the standard deep NNGP recursion, and (b) a distributional recursion in the fixed in-degree (``very sparse'') regime, where Gaussian closure generally fails.
+For the fixed $K$-in regular model we derive the conditional Gaussian-mixture structure of the preactivations, moment recursions, and a $1/K$ fluctuation calculation quantifying the variance of the effective per-neuron covariance induced by finite fan-in.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================
+\section{Introduction}
+Kernel methods and neural networks can be related by interpreting a randomly initialized neural network as a random feature map $\Phi(x)$ and defining a kernel $k(x,y)=\E[\ip{\Phi(x)}{\Phi(y)}]$.
+Cho and Saul \cite{ChoSaul2009} formalized this idea for networks with one-sided polynomial activations and obtained a depth-dependent kernel defined by composing a single-layer kernel, yielding explicit recursions for the normalized similarity (``correlation'') between $x$ and $y$ across layers.
+
+Modern infinite-width theory shows that wide deep fully-connected networks with i.i.d.\ weights converge to Gaussian processes (GPs), with a recursively defined covariance kernel (the NNGP kernel) \cite{Williams1996,LeeEtAl2018,MatthewsEtAl2018}.
+For smooth activations such as $\tanh$, the single-layer kernel is expressed as a bivariate Gaussian integral rather than the closed-form arc-cosine expressions of \cite{ChoSaul2009}.
+
+The goal of this note is to provide a self-contained, formal formulation of \emph{layerwise correlation propagation} for:
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Tanh (or similar) activations}, replacing one-sided polynomial nonlinearities.
+\item \textbf{Sparse connectivity}, including:
+  \begin{itemize}
+  \item \emph{Sparse but large fan-in} (expected fan-in $\to\infty$), where Gaussian limits typically survive under suitable scaling \cite{YangWang2023,NaitSaadaNaderiTanner2024}.
+  \item \emph{Very sparse / fixed fan-in} (in-degree $K=O(1)$), where Gaussian closure generally fails and one must propagate a distribution of local fields (a viewpoint common in statistical physics for extremely diluted or layered feedforward architectures) \cite{BolleJongenShim1999}.
+  \end{itemize}
+\end{enumerate}
+
+% ============================================================
+\section{Preliminaries: kernels, feature maps, and correlation}
+\subsection{Positive-definite kernels and feature maps}
+\begin{definition}[Positive-definite kernel]
+Let $\mathcal{X}$ be a nonempty set. A function $k:\mathcal{X}\times\mathcal{X}\to\R$ is \emph{positive definite} (PD) if for any $n\in\mathbb{N}$, any $x_1,\dots,x_n\in\mathcal{X}$, and any $c_1,\dots,c_n\in\R$,
+\[
+\sum_{i=1}^n\sum_{j=1}^n c_i c_j\, k(x_i,x_j)\ge 0.
+\]
+\end{definition}
+
+A fundamental fact is that a PD kernel corresponds to an inner product in a (possibly infinite-dimensional) Hilbert space: there exists a feature map $\Phi:\mathcal{X}\to\mathcal{H}$ such that $k(x,y)=\ip{\Phi(x)}{\Phi(y)}$.
+In random-feature constructions, $\Phi(x)$ is random and $k(x,y)$ is obtained by averaging over the randomness.
+
+\subsection{Layerwise correlation induced by a kernel}
+Given a symmetric function $k(x,y)$ with $k(x,x),k(y,y)>0$, define the \emph{normalized similarity (correlation)}:
+\begin{equation}
+\label{eq:kernel-correlation}
+c(x,y)\;:=\;\frac{k(x,y)}{\sqrt{k(x,x)\,k(y,y)}}\in[-1,1].
+\end{equation}
+In Cho--Saul \cite{ChoSaul2009}, $c(x,y)=\cos(\theta)$ for an angle $\theta$ in feature space, and the depth recursion can be written as an update map for $\theta$ (equivalently for $c$).
+
+% ============================================================
+\section{Cho--Saul deep kernels: what gets ``reworked''}
+\subsection{Arc-cosine kernels and depth recursion (high level)}
+Cho and Saul \cite{ChoSaul2009} consider activations of the form
+\[
+g_n(z)=\mathbf{1}\{z>0\}\, z^n,
+\]
+and define a single-layer kernel as an expectation over random weights $w$:
+\[
+k_n(x,y)\;=\;\E_w\left[g_n(w^\top x)\,g_n(w^\top y)\right].
+\]
+They show that $k_n(x,y)$ depends on $\Norm{x}$, $\Norm{y}$, and the angle $\theta=\cos^{-1}\!\big(\ip{x}{y}/(\Norm{x}\Norm{y})\big)$ via a closed-form expression.
+They then define \emph{multilayer kernel machines} by composing the induced feature map, which yields a depth recursion for $k_n^{(\ell)}(x,y)$ and hence for the induced correlation $c^{(\ell)}(x,y)$ \cite{ChoSaul2009}.
+
+\subsection{What changes for $\tanh$}
+Replacing $g_n$ with $\phi(z)=\tanh(z)$ changes only the \emph{single-layer averaging} step:
+the arc-cosine closed form $J_n(\theta)$ is replaced by a bivariate Gaussian expectation (in the large-fan-in regime), or by a non-Gaussian distributional update (in the fixed-fan-in regime).
+The compositional structure---kernel at depth $\ell+1$ is computed from depth $\ell$---remains.
+
+% ============================================================
+\section{Random feedforward networks with sparse connectivity}
+\subsection{Network architecture and notation}
+Fix a depth $L\in\mathbb{N}$, input dimension $d$, and widths $N_0=d, N_1,\dots,N_L$.
+Let $\phi:\R\to\R$ be an activation; we will focus on $\phi(z)=\tanh(z)$, but the definitions hold for general $\phi$.
+
+For an input $x\in\R^d$, define layerwise preactivations and activations:
+\begin{align}
+h^{(0)}(x) &:= x \in \R^{N_0}, \\
+z^{(\ell)}(x) &:= \big(M^{(\ell)}\odot W^{(\ell)}\big)\, h^{(\ell-1)}(x) + b^{(\ell)} \in \R^{N_\ell}, \qquad \ell=1,\dots,L,\\
+h^{(\ell)}(x) &:= \phi\!\big(z^{(\ell)}(x)\big) \in \R^{N_\ell}.
+\end{align}
+Here $\odot$ denotes elementwise (Hadamard) product, $W^{(\ell)}\in\R^{N_\ell\times N_{\ell-1}}$ is a weight matrix, $b^{(\ell)}\in\R^{N_\ell}$ is a bias vector, and $M^{(\ell)}\in\{0,1\}^{N_\ell\times N_{\ell-1}}$ is a connectivity mask.
+
+\subsection{Sparsity models}
+We focus on two canonical random sparsity models.
+
+\begin{definition}[Bernoulli-$p$ (Erd\H{o}s--R\'enyi) mask]
+For each layer $\ell$, let $M^{(\ell)}_{ij}\sim \mathrm{Bernoulli}(p_\ell)$ i.i.d.\ across $i,j$, independent across layers.
+The expected fan-in is $K_\ell=\E[\sum_{j=1}^{N_{\ell-1}}M^{(\ell)}_{ij}]=p_\ell N_{\ell-1}$.
+\end{definition}
+
+\begin{definition}[$K$-in regular mask (fixed in-degree)]
+For each layer $\ell$ and each neuron $i\in\{1,\dots,N_\ell\}$, choose exactly $K_\ell$ distinct parents uniformly from $\{1,\dots,N_{\ell-1}\}$ (without replacement), and set $M^{(\ell)}_{ij}=1$ for chosen $j$ and $0$ otherwise.
+\end{definition}
+
+The \emph{very sparse} regime corresponds to fixed $K_\ell\equiv K=O(1)$ independent of widths.
+
+\subsection{Weight and bias distributions and variance scaling}
+Let $\sigma_w^2,\sigma_b^2\ge 0$ be fixed.
+Conditioned on the mask entry $M_{ij}^{(\ell)}=1$, we take
+\begin{equation}
+\label{eq:weight-scaling}
+W_{ij}^{(\ell)} \sim \N\!\left(0,\;\frac{\sigma_w^2}{K_\ell}\right),
+\qquad
+b_i^{(\ell)}\sim \N(0,\sigma_b^2),
+\end{equation}
+independent across all indices and layers, and set $W_{ij}^{(\ell)}=0$ when $M_{ij}^{(\ell)}=0$.
+Scaling by $1/K_\ell$ is the sparse analogue of the standard fully-connected scaling $1/N_{\ell-1}$; it keeps the preactivation variance $O(1)$ as widths grow and aligns with ``rescale after pruning'' principles in random pruning analyses \cite{YangWang2023}.
+
+\begin{remark}[Two regimes]
+The qualitative behavior depends on whether $K_\ell\to\infty$ (large fan-in) or $K_\ell\equiv K$ (fixed fan-in).
+In the large fan-in regime, Gaussian limits are typical and yield closed kernel recursions \cite{Williams1996,LeeEtAl2018,MatthewsEtAl2018}.
+In the fixed fan-in regime, Gaussianity generally fails and one must propagate a distribution of local fields; this is closely related to ``extremely diluted'' and layered feedforward analyses in statistical physics \cite{BolleJongenShim1999}.
+\end{remark}
+
+% ============================================================
+\section{Layerwise kernels from random networks}
+\subsection{Empirical layerwise kernels and correlations}
+For two inputs $x,y\in\R^d$, define the empirical preactivation and activation kernels at layer $\ell$:
+\begin{align}
+\widehat{\Sigma}^{(\ell)}_{N_\ell}(x,y)
+&:= \frac{1}{N_\ell}\sum_{i=1}^{N_\ell} z_i^{(\ell)}(x)\,z_i^{(\ell)}(y),\\
+\widehat{K}^{(\ell)}_{N_\ell}(x,y)
+&:= \frac{1}{N_\ell}\sum_{i=1}^{N_\ell} h_i^{(\ell)}(x)\,h_i^{(\ell)}(y).
+\end{align}
+When $N_\ell$ is large and neurons are sufficiently exchangeable/weakly dependent, these concentrate to deterministic limits:
+\[
+\Sigma^{(\ell)}(x,y):=\lim_{N_\ell\to\infty}\widehat{\Sigma}^{(\ell)}_{N_\ell}(x,y),
+\qquad
+K^{(\ell)}(x,y):=\lim_{N_\ell\to\infty}\widehat{K}^{(\ell)}_{N_\ell}(x,y).
+\]
+The associated layerwise correlation is
+\begin{equation}
+\label{eq:corr-layer}
+c^{(\ell)}(x,y)\;:=\;\frac{\Sigma^{(\ell)}(x,y)}{\sqrt{\Sigma^{(\ell)}(x,x)\,\Sigma^{(\ell)}(y,y)}}.
+\end{equation}
+
+\subsection{NNGP-style closure (large fan-in)}
+In the fully-connected setting, and more generally under broad conditions, wide deep networks converge (as stochastic processes indexed by inputs) to a GP with covariance given by a recursive kernel definition \cite{Williams1996,LeeEtAl2018,MatthewsEtAl2018}.
+Recent work extends such results to broader weight ensembles, including structured sparse settings, under conditions that still enforce a ``many-terms'' effect in each preactivation \cite{NaitSaadaNaderiTanner2024}.
+These results justify the following large-fan-in kernel recursion as the correct analogue of Cho--Saul's depth recursion for $\tanh$.
+
+% ============================================================
+\section{Regime A: sparse \emph{and} large fan-in ($K_\ell\to\infty$)}
+\subsection{Gaussian recursion for general activations}
+Let $x,y$ be fixed inputs. Assume $K_\ell\to\infty$ as widths grow, and weights/biases satisfy \eqref{eq:weight-scaling}.
+Then for each fixed depth $\ell$, $(z_i^{(\ell)}(x),z_i^{(\ell)}(y))$ becomes approximately bivariate Gaussian with covariance determined by the previous layer, yielding the standard recursion of deep NNGP kernels \cite{LeeEtAl2018,MatthewsEtAl2018}.
+
+For $\phi=\tanh$, define the \emph{Gaussian correlation operator}:
+\begin{equation}
+\label{eq:Ctanh-def}
+\mathcal{C}_{\tanh}(a,b,c)
+\;:=\;
+\E_{(U,V)\sim \N(0,\Sigma)}\left[\tanh(U)\tanh(V)\right],
+\quad
+\Sigma=
+\begin{pmatrix}
+a & c\\
+c & b
+\end{pmatrix}.
+\end{equation}
+
+\begin{proposition}[Large-fan-in kernel recursion for $\tanh$]
+\label{prop:large-fanin-recursion}
+Assume $K_\ell\to\infty$ and scaling \eqref{eq:weight-scaling}.
+Let $\Sigma^{(0)}(x,y)=\ip{x}{y}$.
+Define recursively for $\ell\ge 0$:
+\begin{align}
+K^{(\ell)}(x,y) &:= \mathcal{C}_{\tanh}\!\Big(\Sigma^{(\ell)}(x,x),\Sigma^{(\ell)}(y,y),\Sigma^{(\ell)}(x,y)\Big), \\
+\Sigma^{(\ell+1)}(x,y) &:= \sigma_w^2\,K^{(\ell)}(x,y) + \sigma_b^2.
+\end{align}
+Then $\Sigma^{(\ell)}(x,y)$ is the depth-$\ell$ limiting preactivation covariance kernel, and $c^{(\ell)}(x,y)$ in \eqref{eq:corr-layer} is the corresponding correlation across layers.
+\end{proposition}
+
+\begin{remark}[Integral form]
+A convenient parametrization uses two independent standard Gaussians $z_1,z_2\sim\N(0,1)$:
+\begin{align}
+\mathcal{C}_{\tanh}(a,b,c)
+&=
+\int \Dz_1 \int \Dz_2\;
+\tanh\!\big(\sqrt{a}\,z_1\big)\,
+\tanh\!\big(\sqrt{b}\,( \rho z_1 + \sqrt{1-\rho^2}\,z_2)\big),\\
+\rho &:= \frac{c}{\sqrt{ab}} \in [-1,1].
+\end{align}
+This is the direct replacement of the closed-form arc-cosine expression in \cite{ChoSaul2009}.
+\end{remark}
+
+\subsection{Sparse Bernoulli-$p$ as a special case}
+For Bernoulli-$p_\ell$ masks, $K_\ell=p_\ell N_{\ell-1}$.
+If $p_\ell N_{\ell-1}\to\infty$, the recursion in Proposition~\ref{prop:large-fanin-recursion} holds with the scaling \eqref{eq:weight-scaling}.
+Connections between random pruning/sparsification and limiting kernel objects (e.g.\ NTKs) support the intuition that sparsity primarily modifies effective variance unless fan-in is too small \cite{YangWang2023}.
+More generally, GP-limit results for structured sparse ensembles require conditions akin to a ``pseudo-i.i.d.'' regime that preserves suitable weak dependence across many summed terms \cite{NaitSaadaNaderiTanner2024}.
+
+% ============================================================
+\section{Regime B: very sparse fixed in-degree ($K_\ell\equiv K$)}
+When each neuron has only $K=O(1)$ parents, the preactivation is a sum of only $K$ random terms.
+Thus the CLT-based Gaussian closure leading to Proposition~\ref{prop:large-fanin-recursion} generally does not apply.
+Instead, one can propagate the full distribution of local fields.
+
+\subsection{Distributional order parameter}
+Fix two inputs $x,y\in\R^d$.
+For each layer $\ell$, let $P_\ell$ denote the joint distribution (law) of a \emph{typical} neuron's preactivation pair:
+\begin{equation}
+(Z_x^{(\ell)},Z_y^{(\ell)}) \sim P_\ell.
+\end{equation}
+Formally, $P_\ell$ is the weak limit of the empirical distribution of $\{(z_i^{(\ell)}(x),z_i^{(\ell)}(y))\}_{i=1}^{N_\ell}$ as $N_\ell\to\infty$.
+
+\begin{remark}[Local tree approximation]
+In a $K$-in random feedforward graph of large width and fixed depth, the computation graph feeding into a randomly chosen neuron is locally tree-like with high probability, so one can treat distinct parent contributions as i.i.d.\ draws from the previous layer's empirical distribution.
+This is the same structural simplification that enables recursion relations for local-field distributions in extremely diluted and layered feedforward architectures in statistical physics \cite{BolleJongenShim1999}.
+\end{remark}
+
+\subsection{Recursive distributional map}
+Define an operator $\mathcal{T}_{K,\tanh}$ on distributions over $\R^2$ as follows.
+
+\begin{definition}[Fixed-$K$ distributional update operator]
+\label{def:TK}
+Let $P$ be a probability distribution on $\R^2$.
+Sample i.i.d.\ pairs $(U_k,V_k)\sim P$ for $k=1,\dots,K$.
+Let $A_k=\tanh(U_k)$ and $B_k=\tanh(V_k)$.
+Sample i.i.d.\ weights $w_k\sim \N(0,\sigma_w^2/K)$ and a shared bias $b\sim \N(0,\sigma_b^2)$, independent of everything else.
+Define
+\begin{equation}
+\label{eq:fixedK-update}
+Z_x' = \sum_{k=1}^K w_k A_k + b,
+\qquad
+Z_y' = \sum_{k=1}^K w_k B_k + b.
+\end{equation}
+Then $\mathcal{T}_{K,\tanh}(P)$ is the law of $(Z_x',Z_y')$.
+\end{definition}
+
+\begin{proposition}[Fixed-$K$ distributional recursion]
+\label{prop:fixedK-recursion}
+In the fixed in-degree $K$-in regular model (with scaling \eqref{eq:weight-scaling} and $\phi=\tanh$), the layerwise preactivation law satisfies
+\begin{equation}
+\label{eq:P-recursion}
+P_{\ell+1} = \mathcal{T}_{K,\tanh}(P_\ell),
+\qquad
+P_0 = \Law\!\big(\ip{w}{x}, \ip{w}{y}\big)
+\ \text{ for } w\sim\N(0,I_d),
+\end{equation}
+under the local tree approximation (and exactly in corresponding branching-process limits).
+\end{proposition}
+
+\begin{remark}[Gaussian-mixture structure]
+Conditioned on the random draws $\{(U_k,V_k)\}_{k=1}^K$ (equivalently $\{(A_k,B_k)\}_{k=1}^K$), the pair $(Z_x',Z_y')$ in \eqref{eq:fixedK-update} is bivariate Gaussian.
+Unconditionally it is therefore a \emph{mixture of Gaussians} whose mixing distribution is induced by $P_\ell$.
+\end{remark}
+
+\subsection{Moment recursion and ``correlation across layers''}
+Even though $P_\ell$ is non-Gaussian in general, one can still define the layerwise covariance and correlation via moments:
+\begin{equation}
+q_x^{(\ell)} := \E_{P_\ell}[(Z_x^{(\ell)})^2],\quad
+q_y^{(\ell)} := \E_{P_\ell}[(Z_y^{(\ell)})^2],\quad
+r^{(\ell)} := \E_{P_\ell}[Z_x^{(\ell)}Z_y^{(\ell)}],\quad
+c^{(\ell)} := \frac{r^{(\ell)}}{\sqrt{q_x^{(\ell)}q_y^{(\ell)}}}.
+\end{equation}
+
+\begin{lemma}[Moment recursion for fixed $K$]
+\label{lem:moment-recursion}
+Let $(Z_x,Z_y)\sim P_\ell$ and set $A=\tanh(Z_x)$, $B=\tanh(Z_y)$.
+Then under the recursion \eqref{eq:P-recursion},
+\begin{align}
+q_x^{(\ell+1)} &= \sigma_w^2\,\E[A^2] + \sigma_b^2,\label{eq:qx-moment}\\
+q_y^{(\ell+1)} &= \sigma_w^2\,\E[B^2] + \sigma_b^2,\label{eq:qy-moment}\\
+r^{(\ell+1)}   &= \sigma_w^2\,\E[AB] + \sigma_b^2.\label{eq:r-moment}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Using \eqref{eq:fixedK-update} with i.i.d.\ draws $(U_k,V_k)\sim P_\ell$, let $A_k=\tanh(U_k)$ and $B_k=\tanh(V_k)$.
+Condition on $\{A_k,B_k\}_{k=1}^K$.
+Since $w_k$ are mean-zero independent Gaussians with variance $\sigma_w^2/K$ and $b$ is independent mean-zero Gaussian with variance $\sigma_b^2$,
+\[
+\E[Z_x'] = 0,\qquad \E[(Z_x')^2\mid \{A_k\}] = \frac{\sigma_w^2}{K}\sum_{k=1}^K A_k^2 + \sigma_b^2.
+\]
+Taking expectation over $\{A_k\}$ and using i.i.d.\ sampling gives
+\[
+\E[(Z_x')^2] = \sigma_w^2\,\E[A^2]+\sigma_b^2,
+\]
+which is \eqref{eq:qx-moment}. The others are analogous, noting that
+\[
+\E[Z_x' Z_y'\mid\{A_k,B_k\}] = \frac{\sigma_w^2}{K}\sum_{k=1}^K A_k B_k + \sigma_b^2.
+\]
+\end{proof}
+
+\begin{remark}[Non-closure at the level of a single scalar correlation]
+Equations \eqref{eq:qx-moment}--\eqref{eq:r-moment} depend on $\E[A^2]$, $\E[B^2]$, and $\E[AB]$ under $P_\ell$, which generally cannot be expressed as functions of $(q_x^{(\ell)},q_y^{(\ell)},r^{(\ell)})$ alone unless one assumes a parametric form (e.g.\ Gaussian) for $P_\ell$.
+Thus, unlike the large-fan-in regime, one does not in general obtain a closed one-dimensional map $c^{(\ell+1)} = F(c^{(\ell)})$ for $\tanh$ at fixed $K$ without an additional closure approximation.
+\end{remark}
+
+\subsection{The fixed $K$ calculation: conditional covariance and $1/K$ fluctuations}
+This subsection provides the explicit ``end calculation'' for the $K$-in regular model: conditional covariance expressions and their $1/K$ fluctuations.
+
+\begin{lemma}[Conditional covariance given parent activations]
+\label{lem:conditional-cov}
+Let $(U_k,V_k)_{k=1}^K$ be i.i.d.\ draws from $P_\ell$ and set $A_k=\tanh(U_k)$, $B_k=\tanh(V_k)$.
+Define $(Z_x',Z_y')$ by \eqref{eq:fixedK-update}.
+Conditioned on $\{A_k,B_k\}_{k=1}^K$, $(Z_x',Z_y')$ is bivariate Gaussian with mean $0$ and covariance matrix
+\begin{equation}
+\label{eq:conditional-sigma}
+\Sigma_{\mathrm{cond}}
+=
+\begin{pmatrix}
+\frac{\sigma_w^2}{K}\sum_{k=1}^K A_k^2 + \sigma_b^2
+&
+\frac{\sigma_w^2}{K}\sum_{k=1}^K A_k B_k + \sigma_b^2
+\\[4pt]
+\frac{\sigma_w^2}{K}\sum_{k=1}^K A_k B_k + \sigma_b^2
+&
+\frac{\sigma_w^2}{K}\sum_{k=1}^K B_k^2 + \sigma_b^2
+\end{pmatrix}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Conditioned on $\{A_k,B_k\}$, $(Z_x',Z_y')$ is an affine transformation of a jointly Gaussian vector $(w_1,\dots,w_K,b)$.
+Compute conditional second moments using independence and $\Var(w_k)=\sigma_w^2/K$, $\Var(b)=\sigma_b^2$.
+\end{proof}
+
+\begin{lemma}[$1/K$ fluctuations of the effective per-neuron covariance]
+\label{lem:fluctuations}
+Let $\mu_{AB}:=\E_{P_\ell}[AB]$ and $\nu_{AB}:=\E_{P_\ell}[A^2B^2]$ where $A=\tanh(Z_x)$, $B=\tanh(Z_y)$ for $(Z_x,Z_y)\sim P_\ell$.
+Define the random quantity
+\[
+S_{AB}:=\frac{1}{K}\sum_{k=1}^K A_k B_k,
+\qquad
+\Gamma_{xy}:=\frac{\sigma_w^2}{K}\sum_{k=1}^K A_k B_k + \sigma_b^2
+= \sigma_w^2 S_{AB} + \sigma_b^2,
+\]
+which is the conditional covariance $\Cov(Z_x',Z_y'\mid \{A_k,B_k\})$ (cf.\ Lemma~\ref{lem:conditional-cov}).
+Then
+\begin{align}
+\E[\Gamma_{xy}] &= \sigma_w^2\,\mu_{AB} + \sigma_b^2,\label{eq:meanGamma}\\
+\Var(\Gamma_{xy}) &= \sigma_w^4\,\Var(S_{AB})
+= \frac{\sigma_w^4}{K}\left(\nu_{AB}-\mu_{AB}^2\right).\label{eq:varGamma}
+\end{align}
+Analogous formulas hold for the conditional variances $\Gamma_{xx}:=\Cov(Z_x',Z_x'\mid\{A_k\})$ and $\Gamma_{yy}$ with $\mu_{A^2}:=\E[A^2]$, $\nu_{A^4}:=\E[A^4]$, etc.
+\end{lemma}
+
+\begin{proof}
+Since $(A_kB_k)_{k=1}^K$ are i.i.d.\ with mean $\mu_{AB}$ and second moment $\nu_{AB}$,
+\[
+\E[S_{AB}] = \mu_{AB},\qquad \Var(S_{AB}) = \frac{1}{K}\Var(AB)=\frac{1}{K}\left(\E[A^2B^2]-(\E[AB])^2\right).
+\]
+Substituting $\Gamma_{xy}=\sigma_w^2 S_{AB}+\sigma_b^2$ gives \eqref{eq:meanGamma}--\eqref{eq:varGamma}.
+\end{proof}
+
+\begin{remark}[Interpretation and relation to the large-fan-in limit]
+Lemma~\ref{lem:fluctuations} quantifies that, for a \emph{single neuron}, the effective covariance induced by random selection of $K$ parents fluctuates with standard deviation $O(K^{-1/2})$.
+As $K\to\infty$, $S_{AB}\to \mu_{AB}$ by the law of large numbers, and the conditional covariance matrix \eqref{eq:conditional-sigma} becomes asymptotically deterministic.
+In that limit, $(Z_x',Z_y')$ becomes approximately Gaussian with a deterministic covariance, which recovers the Gaussian-closed recursion of Proposition~\ref{prop:large-fanin-recursion}.
+\end{remark}
+
+\subsection{Population dynamics (practical computation for fixed $K$)}
+The distributional recursion $P_{\ell+1}=\mathcal{T}_{K,\tanh}(P_\ell)$ can be computed numerically via \emph{population dynamics}:
+\begin{enumerate}[leftmargin=2em]
+\item Represent $P_\ell$ by a large population $\{(U^{(s)},V^{(s)})\}_{s=1}^S$.
+\item For each new sample $s$ at layer $\ell+1$, sample $K$ indices $s_1,\dots,s_K$ uniformly from $\{1,\dots,S\}$,
+set $A_k=\tanh(U^{(s_k)})$, $B_k=\tanh(V^{(s_k)})$,
+sample $w_k\sim\N(0,\sigma_w^2/K)$ and $b\sim\N(0,\sigma_b^2)$,
+and form $(Z_x',Z_y')$ via \eqref{eq:fixedK-update}.
+\item The resulting population approximates $P_{\ell+1}$; moments and correlations are computed as empirical averages.
+\end{enumerate}
+
+% ============================================================
+\section{Optional: analytic proxy via $\erf$ activations}
+For some sigmoidal activations, closed-form kernels exist at the Gaussian recursion level.
+Williams \cite{Williams1996} derives analytic GP covariance functions for certain sigmoidal forms; in particular, for $\phi(z)=\erf(\gamma z)$ one obtains an arcsine-type kernel expression.
+This can be used either as a tractable proxy for $\tanh$ in the large-fan-in regime or as a fast approximation inside population dynamics.
+
+% ============================================================
+\section{Discussion}
+\paragraph{Connection to Cho--Saul.}
+Cho--Saul's deep arc-cosine kernels \cite{ChoSaul2009} provide explicit depth recursions because their single-layer kernel admits a closed form in terms of the input angle.
+For $\tanh$, the corresponding single-layer kernel is naturally written as a bivariate Gaussian expectation in the large fan-in regime, producing an equally explicit (though integral-defined) recursion.
+
+\paragraph{Sparse versus very sparse.}
+When fan-in diverges, sparse connectivity typically preserves Gaussian preactivation limits after appropriate scaling, consistent with both GP-limit generalizations for structured sparse weights \cite{NaitSaadaNaderiTanner2024} and pruning analyses showing kernel objects differ mainly by scaling \cite{YangWang2023}.
+When fan-in is fixed, the correct order parameter is distributional; ``correlation across layers'' remains well-defined as a moment, but generally does not close as a scalar map without additional approximation.
+
+\paragraph{Open directions.}
+A natural next step is to analyze fixed points and stability of the distributional recursion (e.g.\ by studying contractions of $\mathcal{T}_{K,\tanh}$ in suitable probability metrics) and to quantify how quickly the non-Gaussian law approaches Gaussian behavior as $K$ grows.
+
+% ============================================================
+\begin{thebibliography}{99}
+
+\bibitem{ChoSaul2009}
+Y.~Cho and L.~K. Saul.
+\newblock Kernel Methods for Deep Learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2009.
+
+\bibitem{Williams1996}
+C.~K.~I. Williams.
+\newblock Computing with Infinite Networks.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 1996.
+
+\bibitem{LeeEtAl2018}
+J.~Lee, Y.~Bahri, R.~Novak, S.~S. Schoenholz, J.~Pennington, and J.~Sohl-Dickstein.
+\newblock Deep Neural Networks as Gaussian Processes.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2018.
+\newblock arXiv:1711.00165.
+
+\bibitem{MatthewsEtAl2018}
+A.~G.~d.~G. Matthews, M.~Rowland, J.~Hron, R.~E. Turner, and Z.~Ghahramani.
+\newblock Gaussian Process Behaviour in Wide Deep Neural Networks.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2018.
+\newblock arXiv:1804.11271.
+
+\bibitem{YangWang2023}
+H.~Yang and Z.~Wang.
+\newblock On the Neural Tangent Kernel Analysis of Randomly Pruned Neural Networks.
+\newblock In \emph{International Conference on Artificial Intelligence and Statistics (AISTATS)}, 2023.
+\newblock arXiv:2203.14328.
+
+\bibitem{NaitSaadaNaderiTanner2024}
+T.~Nait-Saada, A.~Naderi, and J.~Tanner.
+\newblock Beyond IID weights: sparse and low-rank deep Neural Networks are also Gaussian Processes.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2024.
+\newblock arXiv:2310.16597.
+
+\bibitem{BolleJongenShim1999}
+D.~Bolle, G.~Jongen, and G.~M. Shim.
+\newblock Q-Ising neural network dynamics: a comparative review of various architectures.
+\newblock 1999.
+\newblock arXiv:cond-mat/9907390.
+
+\end{thebibliography}
+
+\end{document}

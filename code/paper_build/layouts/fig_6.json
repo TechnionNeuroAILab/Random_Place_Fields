@@ -1,0 +1,18 @@
+{
+  "name": "fig_6",
+  "canvas": {"width": 673.0, "height": 293.6},
+  "panels": [
+    {"id": "a", "file_key": "inputs", "x": 8, "y": 18, "w": 210, "h": 260, "letter": "a", "letter_x": 2, "letter_y": 14},
+    {"id": "b", "file_key": "interp", "x": 230, "y": 18, "w": 140, "h": 120, "letter": "b", "letter_x": 222, "letter_y": 14},
+    {"id": "c", "file_key": "extrap", "x": 380, "y": 18, "w": 140, "h": 120, "letter": "c", "letter_x": 372, "letter_y": 14},
+    {"id": "d", "file_key": "label", "x": 530, "y": 18, "w": 130, "h": 120, "letter": "d", "letter_x": 522, "letter_y": 14},
+    {"id": "e", "file_key": "flex", "x": 230, "y": 150, "w": 420, "h": 130, "letter": "e", "letter_x": 222, "letter_y": 146}
+  ],
+  "file_map": {
+    "inputs": "code_Rich/figs/5_generalization_inputs.svg",
+    "interp": "code_Rich/figs/5_interpolation.svg",
+    "extrap": "code_Rich/figs/5_extrapolation.svg",
+    "label": "code_Rich/figs/5_labeling.svg",
+    "flex": "code_Rich/figs/5_flexibility.svg"
+  }
+}

@@ -1,0 +1,51 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main_rich.aux
+Reallocating 'name_of_file' (item size: 1) to 6 items.
+The style file: abbrv.bst
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+Database file #1: bibliography.bib
+Warning--I didn't find a database entry for "xyz"
+Warning--can't use both volume and number fields in bishop2006pattern
+You've used 21 entries,
+            2118 wiz_defined-function locations,
+            643 strings with 8149 characters,
+and the built_in function-call counts, 8766 in all, are:
+= -- 847
+> -- 522
+< -- 3
++ -- 211
+- -- 184
+* -- 761
+:= -- 1478
+add.period$ -- 64
+call.type$ -- 21
+change.case$ -- 153
+chr.to.int$ -- 0
+cite$ -- 22
+duplicate$ -- 251
+empty$ -- 592
+format.name$ -- 184
+if$ -- 1746
+int.to.chr$ -- 0
+int.to.str$ -- 21
+missing$ -- 22
+newline$ -- 108
+num.names$ -- 42
+pop$ -- 123
+preamble$ -- 1
+purify$ -- 133
+quote$ -- 0
+skip$ -- 169
+stack$ -- 0
+substring$ -- 644
+swap$ -- 40
+text.length$ -- 3
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 82
+warning$ -- 1
+while$ -- 81
+width$ -- 23
+write$ -- 234
+(There were 2 warnings)

@@ -1,0 +1,15 @@
+{
+  "name": "fig_4",
+  "canvas": {"width": 670.0, "height": 382.0},
+  "panels": [
+    {"id": "a", "file_key": "fig3a", "x": 8, "y": 16, "w": 654, "h": 180, "letter": "a", "letter_x": 2, "letter_y": 12},
+    {"id": "b", "file_key": "main", "x": 8, "y": 200, "w": 320, "h": 170, "letter": "b", "letter_x": 2, "letter_y": 196},
+    {"id": "c", "file_key": "extension", "x": 340, "y": 200, "w": 320, "h": 170, "letter": "c", "letter_x": 334, "letter_y": 196}
+  ],
+  "file_map": {
+    "fig3a": "_build/theory/fig3a_panel.pdf",
+    "main": "_build/theory/fig_3.pdf",
+    "extension": "_build/theory/fig3_extension.pdf"
+  },
+  "notes": "Legacy theory outputs retargeted into _build/theory and composed as manuscript fig_4."
+}

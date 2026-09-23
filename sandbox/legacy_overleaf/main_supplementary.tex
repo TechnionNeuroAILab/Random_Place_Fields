@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{xr-hyper}
+\externaldocument{main}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\N}{\mathcal{N}}
+\DeclareMathOperator{\erf}{erf}
+\DeclareMathOperator{\ReLU}{ReLU}
+
+\title{Supplementary Material:\\
+Spatial coding in random feed-forward neural networks}
+\author{Rich Pang and Stefano Recanatesi}
+
+\begin{document}
+\maketitle
+
+\section{Introduction and notation}
+\label{sec:intro}
+
+This Supplementary Material (SM) develops the correlation-propagation theory used in the main text (Fig.~3 and related discussion).
+The main paper studies sparse feed-forward recursions of the form
+$\mathbf{z}_d(\theta)=W_d\phi(\mathbf{z}_{d-1}(\theta))+\mathbf{b}_d$
+(with $\mathbf{z}_0(\theta)=\mathbf{u}(\theta)$), specialized in the main text to $\phi=\tanh$ unless otherwise noted.
+Weights have scale $g/\sqrt{QM}$ or $g/\sqrt{QN}$ and expected fan-in $K=QN$.
+Here we use weight scale $\sigma_w$ and bias $\sigma_b$; at large fan-in, $\sigma_w$ plays the same role as the manuscript gain $g$ (e.g.\ Fig.~3c uses $\sigma_w=1.2$; place-field simulations use $g=5$).
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Main text & SM \\
+\hline
+Gain $g$ & $\sigma_w$ \\
+Fan-in $K=QN$ & $K_\ell$ (expected or fixed) \\
+Eq.~\eqref{eq:nngp} & Prop.~\ref{prop:nngp} \\
+Fig.~3c & Fig.~\ref{fig:regimeA} \\
+Fig.~3d & Sec.~\ref{sec:signal-tradeoff}, Fig.~\ref{fig:tradeoff} \\
+Fig.~3a--b & Sec.~\ref{sec:manifold}, Figs.~\ref{fig:manifoldValidation}--\ref{fig:finiteSizeRobustness} \\
+\hline
+\end{tabular}
+\end{center}
+
+Figures S2--S9 are produced by \texttt{code/main\_theory.py}.
+Full proofs and additional discussion appear in the companion draft \texttt{paper/theoretical\_notes.tex}.
+
+\section{Network model}
+\label{sec:model}
+
+For inputs $x,y\in\R^d$, layer $\ell$ preactivations $z_i^{(\ell)}(x)$ satisfy a sparse random feedforward architecture with mask $M^{(\ell)}$, weights $W^{(\ell)}$, and biases $b^{(\ell)}$.
+Nonzero weights are drawn as $W_{ij}^{(\ell)}\sim\N(0,\sigma_w^2/K_\ell)$ when $M_{ij}^{(\ell)}=1$, with $K_\ell$ the fan-in.
+The empirical preactivation covariance $\widehat{\Sigma}^{(\ell)}(x,y)=\frac{1}{N_\ell}\sum_i z_i^{(\ell)}(x)z_i^{(\ell)}(y)$ concentrates to $\Sigma^{(\ell)}(x,y)$, and the layerwise correlation is
+$c^{(\ell)}(x,y)=\Sigma^{(\ell)}(x,y)/\sqrt{\Sigma^{(\ell)}(x,x)\Sigma^{(\ell)}(y,y)}$.
+
+We distinguish two regimes: \textbf{Regime A} ($K_\ell\to\infty$, Gaussian closure) and \textbf{Regime B} (fixed $K=O(1)$, distributional recursion).
+
+\section{Regime A: large fan-in NNGP recursion}
+\label{sec:regimeA}
+
+For a pointwise transfer function $\phi$, define the Gaussian kernel operator
+\begin{equation}
+\label{eq:Cphi}
+\mathcal{C}_{\phi}(a,b,c)
+=\E_{(U,V)\sim\N(0,\Sigma)}[\phi(U)\phi(V)],
+\quad
+\Sigma=\begin{pmatrix}a&c\\c&b\end{pmatrix}.
+\end{equation}
+We consider three transfer functions in the exploratory Fig.~3a script:
+\begin{align}
+\phi_{\tanh}(z) &= \tanh z, \\
+\phi_{\erf}(z;\gamma) &= \erf(\gamma z), \\
+\phi_{\ReLU}(z;\beta) &= \max(z+\beta,0),
+\end{align}
+where $\gamma$ is the erf steepness and $\beta<0$ is a ReLU threshold shift.
+All correlations in this section are \emph{uncentered} second-moment correlations, matching the main-text definition and the figure-generation code.
+
+\begin{proposition}[Large-fan-in kernel recursion]
+\label{prop:nngp}
+Assume $K_\ell\to\infty$ with scaling $\sigma_w^2/K_\ell$ on weights.
+Let $\Sigma^{(0)}(x,y)=\ip{x}{y}$. For $\ell\ge 0$,
+\begin{align}
+K_\phi^{(\ell)}(x,y) &= \mathcal{C}_{\phi}\!\big(\Sigma^{(\ell)}(x,x),\Sigma^{(\ell)}(y,y),\Sigma^{(\ell)}(x,y)\big), \\
+\Sigma^{(\ell+1)}(x,y) &= \sigma_w^2\,K_\phi^{(\ell)}(x,y) + \sigma_b^2,
+\end{align}
+and $c^{(\ell)}(x,y)=\Sigma^{(\ell)}(x,y)/\sqrt{\Sigma^{(\ell)}(x,x)\Sigma^{(\ell)}(y,y)}$.
+This is the bivariate form of Eq.~\eqref{eq:nngp} in the main text \cite{LeeEtAl2018,MatthewsEtAl2018}.
+\end{proposition}
+
+For two fixed inputs with initial correlation $\rho_0$, the scalar recursion $\rho^{(\ell+1)}=c^{(\ell+1)}$ follows from Prop.~\ref{prop:nngp} when $\Sigma^{(\ell)}_{xx}=\Sigma^{(\ell)}_{yy}$ by symmetry.
+The derivative $\partial c^{(\ell+1)}/\partial c^{(\ell)}$ controls contraction vs amplification of correlations across layers and relates to signal-propagation phase transitions \cite{SchoenholzEtAl2017}.
+
+\paragraph{Scalar form.}
+Writing $q_\ell=\Sigma^{(\ell)}_{xx}=\Sigma^{(\ell)}_{yy}$ and $r_\ell=\Sigma^{(\ell)}_{xy}$, the uncentered recursions are
+\begin{align}
+q_{\ell+1} &= \sigma_w^2\,\mathcal{C}_\phi(q_\ell,q_\ell,q_\ell)+\sigma_b^2, \\
+r_{\ell+1} &= \sigma_w^2\,\mathcal{C}_\phi(q_\ell,q_\ell,r_\ell)+\sigma_b^2, \\
+\rho_{\ell+1} &= r_{\ell+1}/q_{\ell+1}.
+\end{align}
+Equivalently, if $\rho_\ell=r_\ell/q_\ell$, then
+\begin{equation}
+\rho_{\ell+1}
+=
+\frac{\sigma_w^2\,\mathcal{C}_\phi(q_\ell,q_\ell,\rho_\ell q_\ell)+\sigma_b^2}
+{\sigma_w^2\,\mathcal{C}_\phi(q_\ell,q_\ell,q_\ell)+\sigma_b^2}.
+\end{equation}
+
+\paragraph{Tanh.}
+For $\phi_{\tanh}(z)=\tanh z$,
+\begin{equation}
+\mathcal{C}_{\tanh}(a,b,c)=\E[\tanh(U)\tanh(V)].
+\end{equation}
+We evaluate this expectation by Gauss--Hermite quadrature in the simulations and figure-generation code.
+Because $\tanh$ is odd, $\rho=0$ is a fixed point when $\sigma_b=0$: uncorrelated Gaussian inputs remain uncorrelated under the uncentered kernel.
+
+\paragraph{Erf.}
+For $\phi_{\erf}(z;\gamma)=\erf(\gamma z)$, the kernel has the closed form
+\begin{equation}
+\label{eq:Cerf}
+\mathcal{C}_{\erf}(a,b,c;\gamma)
+=
+\frac{2}{\pi}\arcsin\!\left(
+\frac{2\gamma^2 c}{\sqrt{(1+2\gamma^2 a)(1+2\gamma^2 b)}}
+\right)
+\end{equation}
+\cite{Williams1996}.
+Thus, in the symmetric case $a=b=q_\ell$,
+\begin{align}
+q_{\ell+1}
+&=
+\sigma_w^2\frac{2}{\pi}\arcsin\!\left(
+\frac{2\gamma^2 q_\ell}{1+2\gamma^2 q_\ell}
+\right)+\sigma_b^2,\\
+r_{\ell+1}
+&=
+\sigma_w^2\frac{2}{\pi}\arcsin\!\left(
+\frac{2\gamma^2 r_\ell}{1+2\gamma^2 q_\ell}
+\right)+\sigma_b^2.
+\end{align}
+Like tanh, erf is odd, so $\rho=0$ is a fixed point when $\sigma_b=0$.
+Increasing $\gamma$ steepens the nonlinearity and changes the effective decay width of $\rho_L(\Delta\theta)$.
+
+\paragraph{Shifted ReLU.}
+For $\phi_{\ReLU}(z;\beta)=\max(z+\beta,0)$,
+\begin{equation}
+\mathcal{C}_{\ReLU}(a,b,c;\beta)
+=
+\E[\max(U+\beta,0)\max(V+\beta,0)].
+\end{equation}
+The shifted case $\beta\ne0$ is evaluated by Gauss--Hermite quadrature in the figure-generation code.
+For the unshifted case $\beta=0$, a useful closed form is
+\begin{equation}
+\mathcal{C}_{\ReLU}(a,b,c;0)
+=
+\frac{\sqrt{ab}}{2\pi}\left(\sin\theta+(\pi-\theta)\cos\theta\right),
+\quad
+\cos\theta=\frac{c}{\sqrt{ab}}.
+\end{equation}
+ReLU is not odd and has positive mean.
+Therefore, under the uncentered correlation used here, $\rho=0$ is not generally a fixed point: even independent Gaussian inputs have a positive overlap after rectification.
+For standard normal independent $U,V$, $\E[\ReLU(U)\ReLU(V)]/\E[\ReLU(U)^2]=1/\pi$.
+The negative shift $\beta<0$ sparsifies the activity by allowing only sufficiently positive preactivations to pass, reducing this positive overlap but not restoring odd symmetry.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_s2}
+\caption{\textbf{Fig.~S2: Regime A validation.}
+Simulation vs Gaussian recursion for two fixed inputs ($\rho_0=0.3$, $\sigma_w=1.2$, $\sigma_b=0.1$, large $K$, wide layers).
+Compare main-text Fig.~3c.}
+\label{fig:regimeA}
+\end{figure}
+
+\section{Regime B: fixed fan-in}
+\label{sec:regimeB}
+
+When $K_\ell\equiv K=O(1)$, preactivations are not Gaussian and Prop.~\ref{prop:nngp} does not hold.
+Let $P_\ell$ be the law of a typical neuron's preactivation pair $(Z_x^{(\ell)},Z_y^{(\ell)})$.
+Define $\mathcal{T}_{K,\phi}$ by sampling $K$ parent pairs from $P_\ell$, applying $\phi$, and forming a weighted sum with $w_k\sim\N(0,\sigma_w^2/K)$ and bias $b\sim\N(0,\sigma_b^2)$.
+Then $P_{\ell+1}=\mathcal{T}_{K,\phi}(P_\ell)$.
+
+Moments $q_x^{(\ell)}=\E[(Z_x^{(\ell)})^2]$, $r^{(\ell)}=\E[Z_x^{(\ell)}Z_y^{(\ell)}]$ satisfy
+$q_x^{(\ell+1)}=\sigma_w^2\E[\phi^2(Z_x)]+ \sigma_b^2$ and $r^{(\ell+1)}=\sigma_w^2\E[\phi(Z_x)\phi(Z_y)]+\sigma_b^2$,
+but these depend on the full law $P_\ell$, not on $(q_x,r)$ alone: there is \emph{no} closed scalar map $\rho^{(\ell+1)}=F(\rho^{(\ell)})$ without further approximation.
+
+The conditional covariance of preactivations given parent activations fluctuates with variance $O(1/K)$ (Lemma in SM draft).
+Population dynamics (sampling a large population under $\mathcal{T}_{K,\phi}$) provides a practical forward pass used in Fig.~\ref{fig:regimeB}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_s3}
+\caption{\textbf{Fig.~S3: Regime B.}
+\textbf{(a)}~Preactivation correlation vs layer for fixed $K=20$: simulation, population dynamics, and (invalid) large-$K$ Gaussian recursion.
+\textbf{(b)}~Empirical vs predicted $1/K$ fluctuations in conditional covariance across neurons.}
+\label{fig:regimeB}
+\end{figure}
+
+\section{Correlation maps and phase diagrams}
+\label{sec:maps}
+
+For Regime A, the map $\rho_0\mapsto\rho_L$ describes how input similarity is transformed at depth $L$.
+Fig.~\ref{fig:rhoMap} shows this deformation for $L\in\{3,7,30\}$ and both $\tanh$ and an $\erf$ proxy; the same recursion applies to shifted ReLU by substituting $\mathcal{C}_{\ReLU}$.
+Fig.~\ref{fig:phase} summarizes $\rho_L$ over $(\rho_0,\sigma_w)$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_s4}
+\caption{\textbf{Fig.~S4: Correlation deformation} $\rho_0\to\rho_L$ for tanh (top row) and erf (bottom row) at $L=3,7,30$.}
+\label{fig:rhoMap}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_s5}
+\caption{\textbf{Fig.~S5: Phase diagrams} of output correlation $\rho_L(\rho_0,\sigma_w)$ for tanh (left column) and erf (right column).}
+\label{fig:phase}
+\end{figure}
+
+\section{Signal propagation and gain trade-off}
+\label{sec:signal-tradeoff}
+
+At fixed depth and high $\rho_0$, increasing $\sigma_w$ typically lowers $\rho_L$ while raising $\sqrt{\Sigma_{xx}^{(L)}}$.
+Fig.~\ref{fig:tradeoff} plots this trade-off; the main-text gain $g=5$ lies in a regime of strong decorrelation with substantial signal (Fig.~3d).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_s6}
+\caption{\textbf{Fig.~S6: Signal vs decay trade-off} at $L=8$, $\rho_0=0.9$.
+\textbf{(a)}~Tanh: final $\rho_L$ (blue) and $\sqrt{\Sigma_{xx}}$ (red) vs $\sigma_w$; dotted line: $g=5$.
+\textbf{(b)}~Erf proxy vs scale $\gamma$.}
+\label{fig:tradeoff}
+\end{figure}
+
+\section{Manifold correlations and place fields}
+\label{sec:manifold}
+
+The main text applies the theory to inputs $\mathbf{u}(\theta)$ on a low-dimensional manifold.
+Fig.~3a uses Regime-A simulation with raw manifold inputs $\mathbf{u}(\theta)$ (not $\phi(\mathbf{u})$) on a semicircular arc ($\theta\in[0,\pi]$).
+Dashed curves are \emph{anchored} theory: the measured population correlation $\rho^{(1)}(\Delta\theta)$ from simulation is propagated through Eq.~\eqref{eq:nngp} using empirical preactivation variances at each layer.
+The exploratory script \texttt{code/fig3a.py} repeats this comparison for $\phi_{\tanh}$, $\phi_{\erf}$, and shifted $\phi_{\ReLU}$, and also compares the anchored profile to a pure NNGP closure initialized by $\rho_0(\Delta\theta)=\cos\Delta\theta$.
+Place-field simulations in Figs.~2--4 use the $g$-scaled \texttt{nlsh} architecture at $g=5$; the connection to Eq.~\eqref{eq:nngp} is via the shared large-fan-in limit (SM Sec.~\ref{sec:intro}), not a pointwise match at $g=5$.
+This section validates the anchored closure used in Fig.~3a--b.
+
+\subsection{Input kernel and why anchoring is needed}
+\label{sec:manifold-input}
+
+For points on a unit circle in a random 2-D subspace of $\R^d$, the \emph{geometric} input correlation is $\cos(\Delta\theta)$.
+The \emph{population} kernel $\rho_{\mathrm{in}}(\Delta\theta)$ measured across sampled $\theta$ values can differ (finite sample size, binning).
+Fig.~\ref{fig:manifoldValidation}a compares the empirical $\rho_{\mathrm{in}}(\Delta\theta)$ from simulation to $\cos(\Delta\theta)$.
+A \emph{naive} theory propagates $\rho_{\mathrm{in}}=\cos(\Delta\theta)$ through Eq.~\eqref{eq:nngp} with analytic variances; an \emph{anchored} theory propagates the simulated $\rho^{(1)}(\Delta\theta)$ profile (Fig.~\ref{fig:manifoldValidation}b).
+At $L\ge 4$, anchored curves track simulation closely, whereas naive theory is systematically worse at small $\Delta\theta$ (Fig.~\ref{fig:manifoldValidation}c--d).
+
+We define profile RMSE at depth $L$ as
+$\mathrm{RMSE}_L=\sqrt{\frac{1}{N_\theta}\sum_k \bigl(\rho^{(L)}_{\mathrm{sim}}(\Delta\theta_k)-\rho^{(L)}_{\mathrm{th}}(\Delta\theta_k)\bigr)^2}$
+on a uniform grid in $\Delta\theta$.
+Correlations at $\Delta\theta=0$ are enforced to be $1$ by including identical-index pairs in the binned population estimate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_s7}
+\caption{\textbf{Fig.~S7: Manifold validation (Regime A).}
+\textbf{(a)}~Empirical input kernel $\rho_{\mathrm{in}}(\Delta\theta)$ vs $\cos(\Delta\theta)$.
+\textbf{(b)}~$\rho_L(\Delta\theta)$ at $L=1,4,8$: simulation (solid), anchored theory (dashed), naive $\cos$-closure (dotted).
+\textbf{(c)}~$|\rho_{\mathrm{sim}}-\rho_{\mathrm{anch}}|$ vs $\Delta\theta$.
+\textbf{(d)}~Profile RMSE vs depth for anchored vs naive theory.
+Same network as main-text Fig.~3 ($\sigma_w=1.2$, $\sigma_b=0.1$, $K=1024$, width $6000$).}
+\label{fig:manifoldValidation}
+\end{figure}
+
+\subsection{Variance consistency and anchor-layer ablation}
+\label{sec:manifold-variance}
+
+The scalar recursion requires $\Sigma_{xx}^{(\ell)}$ at each layer.
+Fig.~\ref{fig:varianceAblation}a shows that the simulated mean preactivation variance $\widehat{\Sigma}_{xx}^{(\ell)}$ matches the analytic large-fan-in prediction from Prop.~\ref{prop:nngp} (initialized with $q_0=\E\|\mathbf{u}\|^2/d$).
+Fig.~\ref{fig:varianceAblation}b tests \emph{where} propagation error enters: re-anchoring at $L=1$, $2$, or $4$ and propagating to $L=8$ improves agreement monotonically, as expected when the one-step Gaussian closure is accurate but error accumulates over depth.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_s8}
+\caption{\textbf{Fig.~S8: Mechanistic checks.}
+\textbf{(a)}~$\sqrt{\Sigma_{xx}^{(\ell)}}$ from simulation vs theory.
+\textbf{(b)}~$\rho_8(\Delta\theta)$: simulation vs theory anchored at $L=1$, $2$, or $4$.}
+\label{fig:varianceAblation}
+\end{figure}
+
+\subsection{Finite-size robustness}
+\label{sec:manifold-robustness}
+
+Fig.~\ref{fig:finiteSizeRobustness} reports anchored RMSE at $L=8$ when fan-in $K$ or layer width is varied (other parameters fixed).
+RMSE decreases as $K$ and width increase, consistent with concentration of the population kernel to the large-fan-in limit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_s9}
+\caption{\textbf{Fig.~S9: Finite-size robustness.}
+Anchored profile RMSE at $L=8$ vs fan-in $K$ \textbf{(a)} and layer width \textbf{(b)}.}
+\label{fig:finiteSizeRobustness}
+\end{figure}
+
+Pattern separation (Fig.~1) and correlation sharpening (Figs.~\ref{fig:rhoMap}--\ref{fig:phase}) are two views of the same depth-dependent map.
+
+\appendix
+\section{Transfer-function kernels}
+\label{sec:transfer-kernels}
+
+The tanh, erf, and shifted-ReLU kernels in Sec.~\ref{sec:regimeA} are evaluated either analytically (erf, and unshifted ReLU) or by Gauss--Hermite quadrature (tanh and shifted ReLU).
+The erf closed form in Eq.~\eqref{eq:Cerf} yields fully explicit depth recursions useful for fast scans (Figs.~\ref{fig:rhoMap}--\ref{fig:tradeoff}).
+For shifted ReLU, the same bivariate Gaussian integral is used with lower thresholds induced by $\beta$; this preserves the common recursion but changes the qualitative behavior because the transfer function is non-odd and nonnegative.
+
+\section{Numerical methods}
+\label{sec:numerics}
+
+Regime A: Gauss--Hermite quadrature for $\mathcal{C}_{\phi}$ unless a closed form is used (e.g.\ Eq.~\eqref{eq:Cerf} for erf).
+Regime B: population dynamics with $S\sim 10^5$ particles per layer.
+Manifold panels (Figs.~3a--b, S7--S9): multi-seed sparse forward passes via \texttt{code/main\_theory.py} (\texttt{--target main} or \texttt{--target supp}).
+Exploratory transfer-function comparisons for Fig.~3a are generated by \texttt{code/fig3a.py}, which uses the same uncentered correlation convention for tanh, erf, and shifted ReLU.
+
+\bibliographystyle{abbrv}
+\bibliography{bibliography}
+
+\end{document}

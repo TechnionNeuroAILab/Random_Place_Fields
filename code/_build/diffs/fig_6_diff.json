@@ -1,0 +1,12 @@
+{
+  "name": "fig_6",
+  "candidate": "C:\\Users\\stefa\\uwamath Dropbox\\Stefano Recanatesi\\RandomPlaceFields_Rich\\code\\_build\\composites\\fig_6.pdf",
+  "reference": "C:\\Users\\stefa\\uwamath Dropbox\\Stefano Recanatesi\\RandomPlaceFields_Rich\\sandbox\\archive\\inkscape_figures\\fig_6.pdf",
+  "mae": 18.737985610961914,
+  "warn": false,
+  "diff_png": "C:\\Users\\stefa\\uwamath Dropbox\\Stefano Recanatesi\\RandomPlaceFields_Rich\\code\\_build\\diffs\\fig_6_diff.png",
+  "size": [
+    1077,
+    470
+  ]
+}

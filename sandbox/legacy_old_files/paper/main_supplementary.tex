@@ -1,0 +1,275 @@
+\documentclass[10pt]{article}
+\usepackage[english]{babel}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{graphicx}
+\graphicspath{{Figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\erf}{\mathrm{erf}}
+\newcommand{\ReLU}{\mathrm{ReLU}}
+\newcommand{\softplus}{\mathrm{softplus}}
+\newcommand{\DimPR}{\mathrm{DimPR}}
+
+\title{\vspace{-0.45in}\bfseries Supplementary Methods and Theory:\\A random-network null model for spatial coding}
+\author{Rich Pang and Stefano Recanatesi}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.25in}
+
+\section*{Supplementary overview}
+The main text argues that random nonlinear expansion provides a null model for hippocampal-entorhinal spatial tuning. This supplement gives the implementation details needed to reproduce that claim. It has three goals. First, it maps the code archive to the figures. Second, it defines the simulations used for pattern separation, place-field statistics, two-dimensional maps, and readout learning. Third, it gives the correlation-propagation theory that explains why random-network fields arise and how their spatial scale depends on network parameters.
+
+\section{Code organization and figure provenance}
+The original analysis code contains two complementary parts. The folder \texttt{code/code\_Rich} implements the sparse random network, place-field simulations, and readout analyses. The scripts in \texttt{code/} implement the Gaussian-process theory and the main/supplementary correlation-propagation figures.
+
+\begin{center}
+\begin{tabular}{p{0.18\linewidth}p{0.70\linewidth}}
+\toprule
+\textbf{Figure} & \textbf{Primary code source}\\
+\midrule
+Fig.~1 & \texttt{1B\_input\_separation.ipynb}, \texttt{1C\_rmlp\_scaling\_save.ipynb}, \texttt{1D\_rmlp\_scaling\_view.ipynb}, \texttt{nlsh.py}\\
+Fig.~2 & \texttt{2A\_place\_fields\_1d.ipynb}, \texttt{place\_stats.py}, \texttt{nlsh.py}\\
+Fig.~3 & \texttt{fig3\_extension.py}, \texttt{fig3.py}, \texttt{fig3a.py}, \texttt{main\_theory.py}\\
+Fig.~4 and Fig.~S1 & \texttt{4A\_open\_field.ipynb}, \texttt{4B\_open\_field\_multi\_env.ipynb}\\
+Fig.~5 & \texttt{5A\_learning.ipynb}\\
+Figs.~S2--S9 & \texttt{main\_theory.py} and companion theory utilities\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The figures in the supplied \texttt{overleaf} folder were retained; the main manuscript and this supplement rewrite the interpretation and captions around those final figure panels.
+
+\section{Sparse random feed-forward network}
+\label{sec:supp-network}
+The core simulation uses a feed-forward network with input dimension $M$, width $N$, depth $D$, gain $g$, and connection probability $Q$. For input $\mathbf{u}$, the network computes
+\begin{align}
+\mathbf{x}_1 &= W_1\mathbf{u}, & \mathbf{z}_1 &= \tanh(\mathbf{x}_1),\\
+\mathbf{x}_d &= W_d\mathbf{z}_{d-1}, & \mathbf{z}_d &= \tanh(\mathbf{x}_d),\qquad d=2,\ldots,D.
+\end{align}
+In \texttt{nlsh.py}, the first-layer matrix is dense with entries
+\begin{equation}
+(W_1)_{ij}=\frac{g}{\sqrt{M}}\xi_{ij},\qquad \xi_{ij}\sim\N(0,1).
+\end{equation}
+Hidden-layer matrices are sparse. A connection is present independently with probability $Q$, and nonzero entries are
+\begin{equation}
+(W_d)_{ij}=\frac{g}{\sqrt{QN}}\xi_{ij},\qquad \xi_{ij}\sim\N(0,1),\qquad d\ge2.
+\end{equation}
+Thus the expected hidden-layer fan-in is $K=QN$. The code stores one sparse hidden matrix and applies independent row/column permutations across layers. This creates independent-looking sparse projections for the purposes of the simulations while reducing memory use. Unless otherwise specified, the main simulations use $Q=0.1$.
+
+The model is intentionally untrained. All structure in the responses arises from the input manifold, random projections, tanh nonlinearities, and the final rate threshold used for visualization.
+
+\section{Input manifolds}
+\subsection{One-dimensional arcs}
+For Figures~1 and 2, inputs lie on circular arcs. The simplest case is
+\begin{equation}
+\mathbf{u}(\theta)=(\cos\theta,\sin\theta),
+\end{equation}
+with $\theta$ sampled uniformly over a ring or arc. For high-dimensional sensory embeddings, the code samples two orthonormal random directions $\mathbf{a},\mathbf{b}\in\R^M$ and sets
+\begin{equation}
+\mathbf{u}(\theta)=\mathbf{a}\cos\theta+\mathbf{b}\sin\theta.
+\end{equation}
+The one-dimensional place-field simulations used $M=36$, $N=2000$, $g=5$, $Q=0.1$, $D=10$, and $n=500$ sampled positions. The default environment is a quarter circle with $\theta\in[0,\pi/2)$. Two environments are generated by independently sampling the random two-dimensional subspace, producing two different input manifolds evaluated by the same network.
+
+\subsection{Two-dimensional tangent patches}
+For the two-dimensional maps in Figure~4 and Figure~S1, the input manifold is a small tangent patch embedded in $\R^M$. The code samples a base point $\mathbf{u}_0$ and two approximately orthonormal tangent directions $\mathbf{a}$ and $\mathbf{b}$, then evaluates
+\begin{equation}
+\mathbf{u}(x,y)=\mathbf{u}_0+x\mathbf{a}+y\mathbf{b},
+\end{equation}
+for grid positions $(x,y)$. The displayed maps used grids of size $41\times41$ with patch width parameter $0.1$ and $M=36$, $N=2000$, $Q=0.1$, with gain, depth, and threshold softness varied across panels. Independent environments correspond to independently sampled tangent patches.
+
+\section{Firing-rate transform and field statistics}
+The random network produces signed preactivations. To compare with firing-rate maps, the code applies a soft threshold to preactivations:
+\begin{equation}
+ r_i(\theta)=\frac{1}{\beta}\log\left(1+\exp\left[\beta\left(x_i(\theta)/g-\eta\right)\right]\right).
+\end{equation}
+Most one-dimensional analyses used $\beta=5$ and $\eta=1.5$. Two-dimensional examples varied $\beta$ to visualize smoother or sharper thresholding regimes.
+
+Fields were identified from the one-dimensional rate function by thresholding at a fraction $r_{\mathrm{th}}=0.2$ of that unit's maximum rate. A field is a contiguous segment above this threshold. The statistics in Figure~2 are:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+    \item \textbf{Coverage}: fraction of sampled positions above threshold.
+    \item \textbf{Field number}: number of contiguous suprathreshold segments.
+    \item \textbf{Field width}: length of each suprathreshold segment, measured in sampled-position units or normalized position.
+    \item \textbf{Gap width}: length of subthreshold gaps between fields.
+    \item \textbf{Log firing rate}: distribution of nonnegative rates after thresholding.
+\end{itemize}
+
+\section{Pattern separation and dimensionality}
+\subsection{Separation curves}
+For Figure~1, the code compares input separation to output separation. For two inputs $\mathbf{u}(\theta)$ and $\mathbf{u}(\theta')$, separation is measured by the angle or normalized distance between the corresponding population vectors. The key quantity is the separation curve: output separation as a function of input separation. Gains $g\in\{1,5,100\}$ were compared at fixed depth, and depths $D\in\{1,4,9\}$ were compared at fixed gain. Area under this curve provides the scalar summary in Figure~1D,E.
+
+\subsection{Dimensionality}
+Linear dimensionality is measured by the participation ratio of the covariance spectrum across positions:
+\begin{equation}
+\DimPR=\frac{\left(\sum_{i}\lambda_i\right)^2}{\sum_i\lambda_i^2},
+\end{equation}
+where $\lambda_i$ are eigenvalues of the population covariance matrix. Fully random points with matched sample size provide a high-dimensional benchmark. The scaling analyses vary network width $N$ and depth $D$ at fixed high gain, showing that random nonlinear expansion can approach the dimensionality of unstructured high-dimensional codes while retaining continuous local topology.
+
+\section{Readout learning analyses}
+Figure~5 uses logistic regression readouts from scikit-learn \citep{pedregosa2011scikit}. The latent input is a ring in $M=2$, passed through networks with $N=1000$, $g=5$, $Q=0.1$, and up to $D=30$ layers.
+
+\subsection{Abstraction task}
+Training data consist of clusters on a ring. In one configuration, class 0 is sampled near angles $3\pi/4$ and $-3\pi/4$, whereas class 1 is sampled near $\pi/4$ and $-\pi/4$. Test points are placed at untrained locations. The interpolation and extrapolation versions differ in whether test clusters lie between or outside the training clusters along the latent geometry. Gaussian noise of standard deviation $0.1$ is applied around the cluster centers. Readout performance is averaged over random network and sample draws.
+
+\subsection{Flexibility task}
+For the shattering analysis, points sampled along the ring are assigned random binary labels. A linear classifier is trained on layer-$d$ activity, and the training accuracy is recorded. Larger depth and width increase the ability of a linear readout to fit arbitrary labels, indicating greater flexibility but less preserved geometry.
+
+\section{Large-fan-in correlation theory}
+\label{sec:supp-theory}
+The mechanism can be expressed as a kernel recursion. Let $x_i^{(\ell)}(u)$ be the preactivation of neuron $i$ at layer $\ell$ for input $u$. In the large-width, large-fan-in limit, the pair $(x_i^{(\ell)}(u),x_i^{(\ell)}(v))$ converges to a zero-mean Gaussian with covariance matrix
+\begin{equation}
+\Sigma^{(\ell)}(u,v)=
+\begin{pmatrix}
+\Sigma^{(\ell)}(u,u) & \Sigma^{(\ell)}(u,v)\\
+\Sigma^{(\ell)}(v,u) & \Sigma^{(\ell)}(v,v)
+\end{pmatrix}.
+\end{equation}
+For a pointwise transfer function $\phi$, define
+\begin{equation}
+\mathcal{C}_{\phi}(a,b,c)=\E_{(X,Y)\sim\N(0,\Sigma)}[\phi(X)\phi(Y)],\qquad
+\Sigma=\begin{pmatrix}a&c\\c&b\end{pmatrix}.
+\end{equation}
+The covariance recursion is
+\begin{equation}
+\Sigma^{(\ell+1)}(u,v)=\sigma_w^2\mathcal{C}_{\phi}\left(\Sigma^{(\ell)}(u,u),\Sigma^{(\ell)}(v,v),\Sigma^{(\ell)}(u,v)\right)+\sigma_b^2.
+\label{eq:supp-kernel}
+\end{equation}
+This is the Neural Network Gaussian Process recursion for random networks \citep{neal1996bayesian,ChoSaul2009,LeeEtAl2018,MatthewsEtAl2018}. The corresponding correlation is
+\begin{equation}
+\rho^{(\ell)}(u,v)=\frac{\Sigma^{(\ell)}(u,v)}{\sqrt{\Sigma^{(\ell)}(u,u)\Sigma^{(\ell)}(v,v)}}.
+\end{equation}
+When $u$ and $v$ lie on a manifold and are separated by $\Delta\theta$, the function $\rho^{(\ell)}(\Delta\theta)$ is the predicted correlation profile along space.
+
+\subsection{Transfer functions}
+For $\phi(z)=\tanh z$, the expectation in Equation~\ref{eq:supp-kernel} is evaluated by Gauss--Hermite quadrature. Because tanh is odd, zero correlation is a fixed point when $\sigma_b=0$.
+
+For $\phi(z)=\erf(\gamma z)$, the kernel has the closed form
+\begin{equation}
+\mathcal{C}_{\erf}(a,b,c;\gamma)=\frac{2}{\pi}\arcsin\left(\frac{2\gamma^2 c}{\sqrt{(1+2\gamma^2a)(1+2\gamma^2b)}}\right).
+\end{equation}
+This closed form is the standard erf random-network kernel \citep{Williams1996}.
+
+For shifted ReLU, $\phi(z)=\max(z+\beta,0)$, the kernel is
+\begin{equation}
+\mathcal{C}_{\ReLU}(a,b,c;\beta)=\E[\max(X+\beta,0)\max(Y+\beta,0)],
+\end{equation}
+computed numerically for $\beta\ne0$. For the unshifted case,
+\begin{equation}
+\mathcal{C}_{\ReLU}(a,b,c;0)=\frac{\sqrt{ab}}{2\pi}\left(\sin\theta+(\pi-\theta)\cos\theta\right),\qquad
+\cos\theta=\frac{c}{\sqrt{ab}}.
+\end{equation}
+Because ReLU is nonnegative, uncentered correlations remain positive even when Gaussian inputs are independent.
+
+\section{Fixed-fan-in sparse networks}
+When fan-in $K$ is fixed rather than large, preactivations are not exactly Gaussian. Let $P_\ell$ be the distribution of a typical preactivation pair $(X^{(\ell)}(u),X^{(\ell)}(v))$. The next layer is generated by sampling $K$ parent pairs from $P_\ell$, applying $\phi$, multiplying by Gaussian weights $w_k\sim\N(0,\sigma_w^2/K)$, and summing with optional bias. This defines a distributional map $P_{\ell+1}=\mathcal{T}_{K,\phi}(P_\ell)$. The second moments still obey
+\begin{align}
+q_{\ell+1}(u)&=\sigma_w^2\E[\phi(X^{(\ell)}(u))^2]+\sigma_b^2,\\
+r_{\ell+1}(u,v)&=\sigma_w^2\E[\phi(X^{(\ell)}(u))\phi(X^{(\ell)}(v))]+\sigma_b^2,
+\end{align}
+but these expectations depend on the full distribution $P_\ell$, not only on its covariance. The code therefore compares three objects: direct sparse-network simulations, population-dynamics approximations to $P_\ell$, and the large-fan-in Gaussian closure.
+
+\section{Anchored manifold theory}
+For Figure~3 and Figures~S7--S9, the theory is anchored to the empirically measured layer-1 correlation profile and then propagated through the kernel recursion. Anchoring corrects finite-sample and finite-width differences between the ideal geometric kernel $\cos\Delta\theta$ and the actual population kernel measured in the simulation. The profile error is quantified by
+\begin{equation}
+\mathrm{RMSE}_L=\sqrt{\frac{1}{n_\theta}\sum_k\left[\rho_{\mathrm{sim}}^{(L)}(\Delta\theta_k)-\rho_{\mathrm{theory}}^{(L)}(\Delta\theta_k)\right]^2}.
+\end{equation}
+Finite-size robustness is assessed by varying fan-in $K$ and network width while holding other parameters fixed.
+
+\section{Supplementary figures}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s1}
+\caption{\textbf{Additional two-dimensional random-network rate maps.}
+Each panel shows an example unit evaluated on a two-dimensional tangent patch after soft thresholding. Rows compare gain, depth, threshold softness, and environment identity. The examples complement Figure~4 and show that the same random-network mechanism produces smooth border-like maps, localized place-like maps, multifield maps, and irregular heterogeneous maps over a broad range of parameters.}
+\label{fig:s1}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_s2}
+\caption{\textbf{Large-fan-in Gaussian recursion for two fixed inputs.}
+Simulation and Gaussian-process theory are compared for two inputs with initial correlation $\rho_0=0.3$ in a wide sparse network with large fan-in. Agreement validates the covariance recursion used in the main text to interpret layer-dependent correlation contraction.}
+\label{fig:s2}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s3}
+\caption{\textbf{Fixed-fan-in sparse networks require distributional dynamics.}
+\textbf{(A)} Preactivation correlation across layers for fixed fan-in $K=20$, comparing direct network simulation, population dynamics, and the large-$K$ Gaussian closure. 
+\textbf{(B)} Conditional covariance fluctuations scale with $1/K$, explaining why finite fan-in departs from the Gaussian closure.}
+\label{fig:s3}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s4}
+\caption{\textbf{Depth deforms the input-correlation map.}
+For tanh and erf nonlinearities, the map from initial correlation $\rho_0$ to output correlation $\rho_L$ becomes increasingly nonlinear with depth. This deformation is the pairwise version of the correlation-length contraction shown along manifolds in Figure~3.}
+\label{fig:s4}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s5}
+\caption{\textbf{Gain controls the correlation-propagation phase diagram.}
+Output correlation $\rho_L$ is shown as a function of input correlation $\rho_0$ and weight scale $\sigma_w$ for tanh and erf networks. Higher gain generally drives stronger decorrelation over depth, but the usable regime also depends on signal magnitude and nonlinearity.}
+\label{fig:s5}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s6}
+\caption{\textbf{Tradeoff between correlation decay and signal magnitude.}
+At fixed depth and high initial correlation, increasing gain lowers output correlation while changing preactivation variance. The place-field simulations operate in a regime where decorrelation is strong but signal is not extinguished.}
+\label{fig:s6}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s7}
+\caption{\textbf{Anchored manifold theory improves prediction of spatial correlation profiles.}
+\textbf{(A)} Empirical input kernel along the sampled manifold compared with the ideal cosine kernel. 
+\textbf{(B)} Simulated and predicted correlation profiles at multiple layers. Anchored theory propagates the measured early-layer profile; naive theory propagates the ideal geometric profile. 
+\textbf{(C)} Absolute profile error across angular separation. 
+\textbf{(D)} Root-mean-square error across layers for anchored and naive theory.}
+\label{fig:s7}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\linewidth]{fig_s8}
+\caption{\textbf{Variance consistency and anchor-layer ablation.}
+\textbf{(A)} Preactivation standard deviation across layers in simulation and theory. 
+\textbf{(B)} Prediction of the layer-8 correlation profile improves when the theory is anchored at later layers, indicating that most residual error arises from finite-size deviations accumulated early in the network.}
+\label{fig:s8}
+\end{figure}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_s9}
+\caption{\textbf{Finite-size robustness of the anchored kernel prediction.}
+Profile error at layer 8 decreases as fan-in and layer width increase, consistent with concentration toward the large-fan-in, large-width Gaussian-process limit.}
+\label{fig:s9}
+\end{figure}
+
+\section{Software and reproducibility}
+Analyses used Python with NumPy, SciPy, scikit-learn, and Matplotlib \citep{harris2020array,virtanen2020scipy,pedregosa2011scikit,hunter2007matplotlib}. For submission, the final version should include a repository DOI, source data for all plots, fixed random seeds for representative panels, and a short script that regenerates the manuscript figures from processed outputs.
+
+\bibliographystyle{unsrtnat}
+\bibliography{bibliography}
+\end{document}

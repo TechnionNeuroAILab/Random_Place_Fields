@@ -1,0 +1,18 @@
+# Large / private manuscript & raw data (keep folder placeholders)
+/data/**
+!/data/.gitkeep
+/paper_overleaf_repo/**
+!/paper_overleaf_repo/.gitkeep
+
+# Local tooling
+.cursor/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+.env

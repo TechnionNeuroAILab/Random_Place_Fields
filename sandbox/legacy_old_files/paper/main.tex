@@ -1,0 +1,233 @@
+\documentclass[times,twoside]{biorxiv}
+\usepackage[switch]{lineno}
+\linenumbers
+\modulolinenumbers[5]
+
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage{xcolor}
+\graphicspath{{Figures/}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\softplus}{\mathrm{softplus}}
+\newcommand{\DimPR}{\mathrm{DimPR}}
+\newcommand{\LeadContact}{Stefano Recanatesi}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 3pt}
+
+\leadauthor{Pang and Recanatesi}
+\shorttitle{A random-network null model for spatial coding}
+\title{A random-network null model for spatial coding}
+
+\author[1]{Rich Pang}
+\author[2,3,*]{Stefano Recanatesi}
+\affil[1]{Affiliation to be finalized}
+\affil[2]{Technion Neuro-AI Lab, Technion -- Israel Institute of Technology, Haifa, Israel}
+\affil[3]{Lead Contact}
+\affil[*]{Correspondence: stefano.recanatesi@gmail.com}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Spatially selective neurons in the hippocampal formation are usually interpreted as signatures of specialized spatial circuitry, learned maps, or recurrent dynamics. Here we ask a null-model question: what spatial tuning appears before such mechanisms are added? We show that untrained sparse feed-forward networks receiving continuous low-dimensional inputs generate place-like, border-like, heterogeneous, and remapping-like responses. The mechanism is random nonlinear expansion. Depth and gain shorten the correlation length along the input manifold while preserving local topology; a soft threshold then converts smooth random manifold functions into firing fields whose width, multiplicity, and context dependence follow from the propagated kernel. In two-dimensional environments the same model produces boundary-dominated early responses and increasingly localized or irregular fields, matching qualitative classes observed in hippocampal-entorhinal recordings. Intermediate layers additionally support a tradeoff between abstract generalization and flexible readout learning. Random nonlinear expansion therefore provides a quantitative null model for spatial coding.
+\end{abstract}
+
+\section*{Highlights}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+    \item Random nonlinear expansion generates spatial fields without learning
+    \item Depth and gain control spatial correlation length and field scale
+    \item A single null model yields place-like, border-like, and remapping-like codes
+    \item Intermediate layers balance abstraction with flexible readout learning
+\end{itemize}
+
+\section*{Introduction}
+Place cells in the hippocampus provided the first cellular evidence for a spatial map in the mammalian brain \citep{okeefe1971hippocampus}. Related spatial responses are now known to include grid cells, border cells, head-direction signals, conjunctive spatial variables, and heterogeneous cells whose activity is only partially described by a single localized field \citep{muller1987effects,hafting2005microstructure,solstad2008representation,boccara2010grid,rich2014large,hardcastle2017multiplexed,eliav2021multiscale,nieh2021geometry}. These responses are central to theories of navigation and episodic memory, and they also motivate a broader view in which hippocampal-entorhinal circuits support relational maps over non-spatial variables \citep{aronov2017mapping,constantinescu2016organizing,behrens2018cognitive,whittington2020tolman,sorscher2023unified}.
+
+A major interpretive difficulty is that spatial tuning is often treated as evidence for specialized spatial mechanisms. In different models, place fields arise from learned sensory associations, recurrent attractors, grid-to-place transformations, path integration, or task-optimized objectives \citep{marr1971simple,treves1992computational,leutgeb2007pattern,whittington2020tolman,sorscher2023unified}. These mechanisms are undoubtedly important for stable maps and behavior. But before attributing every spatially selective response to specialized circuitry, one needs a null model: what spatial responses emerge automatically when continuous inputs are expanded by generic neural circuits?
+
+Here we propose such a null model. We study sparse, untrained, feed-forward networks receiving inputs constrained to a low-dimensional continuous manifold. This architecture is deliberately minimal. It contains no recurrence, no synaptic plasticity, no path integration, no task objective, and no explicitly spatial wiring. It is instead an instance of random nonlinear expansion, a computation closely related to pattern separation in hippocampus, cerebellum, and insect mushroom body models; random-feature approximations to kernels; and locality-sensitive hashing \citep{hopfield1982neural,babadi2014sparseness,rigotti2013importance,dasgupta2017neural,dasgupta2018neural,litwin2017optimal,rahimi2007random,poole2016exponential,muscinelli2023optimal}.
+
+The central result is that this minimal circuit generates a broad family of spatial responses. Random nonlinear layers shorten the correlation length along the input manifold while preserving local topology. Consequently, each unit computes a smooth but increasingly corrugated random function of position. When these preactivations are converted into firing rates by a soft threshold, the network produces localized place-field-like activity, multiple fields, border-like responses, heterogeneous fields, and remapping-like context dependence. A Gaussian-process kernel recursion explains these observations and connects field scale to network parameters. Finally, intermediate network layers expose a representational tradeoff between abstraction and flexibility, recapitulating a geometry recently observed in biological populations \citep{bernardi2020geometry,recanatesi2021predictive,mainali2025universal,malerba2025random}. The work therefore reframes spatial coding: some signatures of hippocampal-entorhinal maps may reflect the generic geometry of random expansion rather than mechanisms dedicated specifically to space.
+
+\section*{Results}
+
+\subsection*{A random nonlinear expansion null model}
+We considered a feed-forward network with $M$ inputs, $D$ hidden layers, and $N$ neurons per layer (Figure~\ref{fig:fig1}A). Inputs $\mathbf{u}\in\R^M$ lie on a continuous manifold parameterized by position or context. Layer preactivations and activations are
+\begin{equation}
+    \mathbf{x}_{d}(\theta)=W_d\mathbf{z}_{d-1}(\theta),\qquad
+    \mathbf{z}_{d}(\theta)=\tanh\mathbf{x}_{d}(\theta),\qquad \mathbf{z}_0(\theta)=\mathbf{u}(\theta).
+\end{equation}
+The first-layer weights have shape $N\times M$ and later weights have shape $N\times N$. A connection is present with probability $Q$; nonzero weights are Gaussian with variance chosen so that the typical input variance is controlled by the gain $g$. In the simulations underlying Figures~1, 2, 4, and 5, the first layer used weights $g\mathcal{N}(0,1/M)$ and hidden layers used sparse weights $g\mathcal{N}(0,1/(QN))$. Unless stated otherwise, $Q=0.1$. The code implementation reuses a sparse matrix with random row and column permutations across layers, which preserves the marginal sparse ensemble while reducing memory requirements (STAR Methods and Supplementary Methods).
+
+This model is not intended as a full hippocampal circuit. It is a baseline against which such circuits can be compared. The question is not whether real spatial maps are random feed-forward networks, but how much spatial selectivity is already expected from random expansion of a continuous input manifold.
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_1}
+\caption{\textbf{Random nonlinear expansion separates continuous inputs while increasing population dimensionality.}
+\textbf{(A)} Sparse feed-forward random network. Inputs lie on a continuous one-dimensional manifold; hidden units apply random projections and a tanh nonlinearity. 
+\textbf{(B)} Output separation as a function of input separation for different gains at fixed depth ($D=4$). Larger gain increases the distance between network representations of nearby positions. 
+\textbf{(C)} Output separation for different depths at fixed gain ($g=5$). Deeper networks further shorten the similarity scale along the manifold. 
+\textbf{(D)} Area under the separation curve as a function of gain for three depths. 
+\textbf{(E)} Area under the separation curve as a function of depth for three gains. 
+\textbf{(F)} Schematic of the resulting representation: local neighborhoods remain locally ordered, but the manifold is folded and expanded in high-dimensional activity space. 
+\textbf{(G)} Covariance spectra of population activity across positions at different layers. Deep random networks distribute variance across more modes. 
+\textbf{(H)} Linear dimensionality, measured by participation ratio, scales with network width and approaches the fully random benchmark for sufficiently deep/high-gain networks. 
+\textbf{(I)} Dimensionality increases with depth across population sizes. Together, these panels show the core computation of the null model: random nonlinear expansion contracts correlation length while expanding the available population dimension.}
+\label{fig:fig1}
+\end{figure*}
+
+\subsection*{Random expansion shortens spatial correlation length and increases dimensionality}
+We first asked how the network transforms a simple continuous input: a point moving along a circular arc embedded in a two-dimensional or high-dimensional input space. For two positions $\theta$ and $\theta'$, we measured the separation between their population responses as a function of their input separation. Increasing gain or depth monotonically increased separation over a broad range of angular distances (Figures~\ref{fig:fig1}B--E). Importantly, the transformation did not destroy local continuity. Very nearby inputs still mapped to nearby network states, but their similarity decayed more rapidly with distance along the manifold.
+
+This behavior is the population-level origin of spatial fields. A continuous input manifold becomes a high-dimensional trajectory with a shorter correlation length. Equivalently, single neurons sample random smooth functions along the manifold whose characteristic scale is controlled by depth and gain. This transformation also increased the linear dimensionality of the population code. The participation ratio,
+\begin{equation}
+    \DimPR=\frac{(\sum_i \lambda_i)^2}{\sum_i \lambda_i^2},
+\end{equation}
+where $\lambda_i$ are covariance eigenvalues across sampled positions, increased with depth, gain, and network width (Figures~\ref{fig:fig1}G--I). Thus, the same random mechanism that separates positions also creates a high-dimensional substrate for downstream readouts.
+
+\subsection*{Soft thresholding converts random manifold functions into place-field-like responses}
+The preactivations of individual hidden units are continuous functions of position. To compare them with nonnegative firing rates, we applied a soft threshold,
+\begin{equation}
+    r_i(\theta)=\frac{1}{\beta}\log\left(1+\exp\left[\beta\left(x_i(\theta)/g-\eta\right)\right]\right),
+\end{equation}
+with inverse softness $\beta=5$ and threshold $\eta=1.5$ unless stated otherwise. This operation is not a learned readout; it is a simple firing-rate nonlinearity applied independently to each unit.
+
+The resulting activity resembled place-field-like tuning over one-dimensional environments (Figure~\ref{fig:fig2}). In shallow layers, responses were broad because preactivations varied slowly along the input arc. At intermediate and deep layers, the reduced correlation length generated narrower, more numerous suprathreshold events. Across two independently sampled input manifolds, the same neurons often showed different tuning curves, producing remapping-like changes without changing weights (Figures~\ref{fig:fig2}E and \ref{fig:fig2}G). Field statistics followed the same mechanistic trend. Coverage, field number, field width, gap width, and firing-rate distribution changed systematically with layer (Figures~\ref{fig:fig2}I--M). The random network therefore converts a continuous latent variable into a repertoire of localized responses without any spatial objective.
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_2}
+\caption{\textbf{Rectified random manifold functions generate one-dimensional place-field-like tuning.}
+\textbf{(A)} To visualize firing fields, preactivations from the random network are passed through a soft threshold. 
+\textbf{(B)} Two environments are modeled as independent continuous arcs embedded in input space. The same random network is evaluated on both arcs. 
+\textbf{(C)} Example layer-1 responses. Shallow units vary smoothly and broadly along position. 
+\textbf{(D)} Layer-1 preactivation distribution and soft-threshold transfer function. 
+\textbf{(E)} Example layer-6 responses in two environments. Intermediate layers generate localized events and context-dependent tuning. 
+\textbf{(F)} Layer-6 preactivation distribution. 
+\textbf{(G)} Example layer-10 responses. Deep layers produce narrower and more fragmented fields. 
+\textbf{(H)} Layer-10 preactivation distribution. 
+\textbf{(I--M)} Population field statistics across layers: spatial coverage, number of fields per unit, field width, gap width, and log firing rate. Fields were defined as contiguous suprathreshold regions exceeding 20\% of each unit's maximum response. The monotonic change in statistics reflects layer-dependent contraction of correlation length.}
+\label{fig:fig2}
+\end{figure*}
+
+\subsection*{Kernel theory predicts field scale from correlation propagation}
+The preceding observations can be formalized by the kernel recursion of a random neural network. In the large-width and large-fan-in limit, preactivations at each layer converge to a Gaussian process over the input manifold. For two inputs $u$ and $v$, let $\Sigma^{(d)}(u,v)=\E[x_i^{(d)}(u)x_i^{(d)}(v)]$. For a pointwise nonlinearity $\phi$, the next-layer covariance is
+\begin{equation}
+\Sigma^{(d+1)}(u,v)=\sigma_w^2\,\E_{(X,Y)\sim\mathcal{N}(0,\Sigma^{(d)}_{uv})}[\phi(X)\phi(Y)]+\sigma_b^2,
+\label{eq:nngp-main}
+\end{equation}
+where $\Sigma^{(d)}_{uv}$ is the $2\times2$ covariance matrix for the pair of inputs. The correlation profile $\rho_d(\Delta\theta)$ obtained from Equation~\ref{eq:nngp-main} predicts how quickly activity decorrelates with distance along the input manifold \citep{neal1996bayesian,ChoSaul2009,LeeEtAl2018,MatthewsEtAl2018,SchoenholzEtAl2017}.
+
+Simulations agreed with this prediction: correlations along a circular manifold decayed faster with depth, and the half-correlation width decreased layer by layer (Figures~\ref{fig:fig3}A and \ref{fig:fig3}B). Samples from the corresponding Gaussian process gave an intuitive single-cell picture. Before thresholding, individual units are smooth random functions whose length scale is set by the propagated kernel. After thresholding, excursions above threshold become spatial fields (Figures~\ref{fig:fig3}C and \ref{fig:fig3}D). The same logic applied to rectified units, although ReLU-like nonlinearities have positive mean activity and therefore a nonzero baseline correlation even for independent inputs (Figures~\ref{fig:fig3}E--H). Thus, place-field-like responses are not an empirical accident of a particular simulation; they are the thresholded excursions of a depth-dependent random process over position.
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_3}
+\caption{\textbf{Correlation propagation explains the scale of random-network spatial fields.}
+\textbf{(A)} For tanh networks, the preactivation correlation between positions decreases with angular separation and contracts with depth. Solid curves show network simulations; dashed curves show the Gaussian-process kernel recursion. 
+\textbf{(B)} Half-correlation width decreases across layers, linking depth to spatial scale. 
+\textbf{(C)} Samples from the predicted Gaussian process before and after the tanh nonlinearity illustrate the emergence of smooth random functions over position. 
+\textbf{(D)} Corresponding network samples. A soft threshold converts upward excursions into localized fields. 
+\textbf{(E--H)} Same analysis for a shifted-ReLU transfer function. The nonnegative nonlinearity generates a positive baseline correlation, but depth still sharpens the correlation profile and produces localized suprathreshold events. These results identify the generative mechanism: random nonlinear expansion determines a kernel over space, and thresholding converts samples from that kernel into firing fields.}
+\label{fig:fig3}
+\end{figure*}
+
+\subsection*{Two-dimensional manifolds yield border-like, localized, heterogeneous, and remapping-like fields}
+We next asked whether the same mechanism extends from one-dimensional arcs to two-dimensional environments. Inputs were sampled from a small two-dimensional tangent patch embedded in a higher-dimensional sensory space. The network and thresholding procedure were unchanged. Across layers and parameters, the model produced several qualitative response classes observed in hippocampal-entorhinal recordings (Figure~\ref{fig:fig4}). Shallow layers often generated smooth gradients or boundary-dominated activity, because a random hyperplane cuts a finite patch most strongly near one side. Intermediate layers generated localized place-like responses. Deeper or higher-gain networks generated multiple fields, irregular heterogeneous maps, and mixtures of localized and border-like selectivity.
+
+Remapping also appeared naturally. When two environments were represented by different input manifolds, the same unit could show different active locations or different field structure across environments (Figure~\ref{fig:fig4}, environment 1 versus environment 2). This is not attractor map switching; it is a consequence of evaluating the same random function on different manifolds in input space. The result suggests that some forms of apparent remapping can be produced by changes in the sensory-context manifold alone, whereas stable global remapping in behaving animals likely requires additional mechanisms.
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_4}
+\caption{\textbf{The same random expansion mechanism generates two-dimensional spatial response classes.}
+\textbf{(A)} Two-dimensional environments are modeled as tangent patches embedded in input space and passed through the same sparse random network. 
+\textbf{(B)} Example rate maps across gains, depths, thresholds, and environments. Shallow or low-effective-depth representations produce broad gradients and border-like responses. Intermediate layers produce localized place-field-like maps. Deeper and higher-gain settings produce multiple fields and heterogeneous activity resembling responses reported in large or complex environments. The same neuron can show different maps across independently sampled environments, producing remapping-like changes without modifying synapses. Additional examples are shown in Figure~S1.}
+\label{fig:fig4}
+\end{figure*}
+
+\subsection*{Intermediate layers balance abstraction and flexible readout learning}
+A spatial code is useful only insofar as downstream circuits can read out behaviorally relevant variables. Random expansion creates a natural tension. Early layers preserve smooth geometry and therefore support abstraction: nearby or symmetrically related positions remain organized. Deep layers produce high-dimensional, easily separable representations and therefore support flexibility: many arbitrary labelings can be implemented by a linear readout. But excessive separation can impair extrapolation because the geometry that relates unobserved points to observed points has been weakened.
+
+We tested this idea with linear classifiers trained on network representations (Figure~\ref{fig:fig5}). In an abstraction task, classifiers were trained on clusters at four locations on a ring and tested either by interpolation or extrapolation. Intermediate representations achieved the best out-of-distribution performance, consistent with a layer at which the network has separated task-relevant structure without destroying the relevant manifold geometry (Figures~\ref{fig:fig5}A--C). In a complementary flexibility task, random labels were assigned to sampled points, and a linear classifier was asked to shatter them. Training accuracy increased with depth and population size (Figures~\ref{fig:fig5}D--F). Thus, the null model generates not only spatial fields but also a tunable representational geometry linking place coding to downstream learning.
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_5}
+\caption{\textbf{Random expansion creates a tradeoff between abstraction and flexible readout learning.}
+\textbf{(A)} Linear readouts are trained on representations from different network layers. 
+\textbf{(B)} Abstraction task. Training samples occupy separated clusters on a ring; test samples probe interpolation or extrapolation along the same latent geometry. 
+\textbf{(C)} Readout performance across layers. Intermediate layers support the best generalization because they combine separability with preserved geometry. 
+\textbf{(D)} Flexibility task. Random labels assigned to positions require the representation to support arbitrary dichotomies. 
+\textbf{(E)} Example random labeling. 
+\textbf{(F)} Training accuracy for random labelings increases with depth and network width, reflecting increased shattering capacity. The same random network therefore provides a continuum from abstract geometric codes to high-dimensional flexible codes.}
+\label{fig:fig5}
+\end{figure*}
+
+\section*{Discussion}
+We asked how much spatial tuning should be expected before adding learning, recurrence, path integration, or explicitly spatial connectivity. The answer is: a substantial amount. Sparse random feed-forward networks transform continuous input manifolds into high-dimensional trajectories with shortened correlation length. Individual neurons become samples from a depth-dependent random process over position, and thresholding converts these samples into localized or heterogeneous firing fields. This mechanism reproduces several qualitative phenomena associated with the hippocampal formation--place-like responses, border-like responses, field heterogeneity, multiple fields, remapping-like context dependence, and a representational tradeoff between abstraction and flexibility--without training the network for navigation.
+
+The main conceptual contribution is the null-model framing. Random-network spatial fields should not be interpreted as a complete theory of hippocampus. Rather, they identify what a broad class of circuits will produce automatically when they nonlinearly expand continuous variables. This matters because such expansion is ubiquitous in models of dentate gyrus, cerebellum, mushroom body, sensory cortex, and random-feature learning \citep{babadi2014sparseness,dasgupta2017neural,litwin2017optimal,rahimi2007random,poole2016exponential,muscinelli2023optimal}. The null model therefore provides a baseline for claims about specialized spatial mechanisms: a feature of spatial coding is more diagnostic of dedicated hippocampal-entorhinal computation only if it exceeds, or is organized differently from, what random expansion already predicts.
+
+The theory also connects recent Gaussian-process descriptions of hippocampal fields to circuit mechanisms \citep{mainali2025universal}. A thresholded Gaussian process can explain universal field statistics, but it does not by itself specify how a biological circuit would generate the process or how its length scale should vary. Here, the kernel is produced by random feed-forward connectivity. Depth, gain, sparsity, and transfer-function shape set the propagated correlation profile, which in turn sets the field scale. This gives experimentally interpretable predictions. Circuits or states with stronger effective gain should show shorter spatial correlation lengths and more fragmented fields. Populations with larger expansion and sparsity should support higher dimensionality and more flexible readouts. Context changes that rotate or deform the sensory manifold should produce remapping-like changes even without changing synaptic weights.
+
+Several limitations are important. The model does not generate periodic grid cells, does not perform path integration, does not explain learned alignment of maps across environments, and contains no recurrent attractor dynamics or behavior. The two-dimensional environments are idealized tangent patches rather than realistic multimodal sensory streams. The comparisons to biological maps are primarily qualitative and statistic-level rather than direct fits to a specific experiment. These limitations are not incidental; they define the boundary of the null model. Grid periodicity, stable path integration, learned anchoring, behavioral policy, and memory-dependent reactivation likely require additional mechanisms.
+
+A productive view is therefore layered. Random nonlinear expansion may provide an initial high-dimensional spatial substrate. Learning can then select behaviorally useful readouts, recurrent dynamics can stabilize and complete maps, and path-integration circuits can align representations over self-motion. In this view, hippocampal-entorhinal spatial coding is not explained by random networks alone, but random networks explain why spatial selectivity is so easy to obtain. Some aspects of spatial tuning may be generic consequences of representing continuous manifolds in nonlinear neural populations.
+
+\section*{Resource Availability}
+\subsection*{Lead contact}
+Further information and requests for resources should be directed to the Lead Contact, Stefano Recanatesi (stefano.recanatesi@gmail.com).
+
+\subsection*{Materials availability}
+This study did not generate new unique reagents or biological materials.
+
+\subsection*{Data and code availability}
+All simulations are computational. The manuscript was rewritten from the code archive supplied with this paper, including the notebooks and scripts listed in the Supplementary Methods. Before journal submission, the final analysis code, generated source data, and figure-generation scripts should be deposited in a DOI-minting repository and the DOI should be added to the Key Resources Table.
+
+\section*{Acknowledgments}
+To be completed before submission.
+
+\section*{Author Contributions}
+R.P. and S.R. conceived the study, developed the computational approach, analyzed the results, and wrote the manuscript. Detailed contribution language should be finalized by all authors before submission.
+
+\section*{Declaration of Interests}
+The authors declare no competing interests. This statement should be verified by all authors before submission.
+
+\section*{STAR Methods}
+\subsection*{Key resources table}
+\begin{table*}[t!]
+\centering
+\begin{tabular}{p{0.22\textwidth}p{0.35\textwidth}p{0.34\textwidth}}
+\toprule
+\textbf{Resource} & \textbf{Source} & \textbf{Identifier}\\
+\midrule
+Original code & This paper & DOI/accession to be added before submission\\
+NumPy & \citet{harris2020array} & \url{https://numpy.org}\\
+SciPy & \citet{virtanen2020scipy} & \url{https://scipy.org}\\
+scikit-learn & \citet{pedregosa2011scikit} & \url{https://scikit-learn.org}\\
+Matplotlib & \citet{hunter2007matplotlib} & \url{https://matplotlib.org}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection*{Method details}
+The random network, input manifolds, field statistics, dimensionality analyses, learning analyses, and kernel theory are fully specified in the Supplementary Methods. Briefly, Figures~1, 2, 4, and 5 use the sparse tanh network implemented in \texttt{code\_Rich/nlsh.py}. One-dimensional environments are circular arcs embedded in random subspaces; two-dimensional environments are tangent patches embedded in input space. Firing rates are obtained by applying a soft threshold to preactivations. Fields are contiguous regions above 20\% of a unit's maximum response. Figure~3 and Figures~S2--S9 use Gaussian-process correlation propagation and finite-width sparse simulations implemented in \texttt{code/main\_theory.py} and related scripts. Linear readout analyses use logistic regression implemented in scikit-learn.
+
+\subsection*{Quantification and statistical analysis}
+All reported curves are deterministic summaries of simulated random-network ensembles, with repeated random seeds where shown by error bars or bands in the figures. Dimensionality was quantified by the covariance participation ratio. Field width and gap statistics were computed from threshold-defined contiguous segments. Learning curves report classification accuracy across layers for the specified training/test splits and random labelings. No biological samples were used.
+
+\bibliography{bibliography}
+\end{document}

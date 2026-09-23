@@ -1,0 +1,24 @@
+{
+  "name": "fig_5",
+  "canvas": {"width": 656.3, "height": 228.0},
+  "panels": [
+    {"id": "a1", "file_key": "d1", "x": 8, "y": 28, "w": 75, "h": 180, "letter": "a", "letter_x": 2, "letter_y": 18},
+    {"id": "a2", "file_key": "d5", "x": 88, "y": 28, "w": 75, "h": 180},
+    {"id": "a3", "file_key": "d7", "x": 168, "y": 28, "w": 75, "h": 180},
+    {"id": "a4", "file_key": "d9", "x": 248, "y": 28, "w": 75, "h": 180},
+    {"id": "b1", "file_key": "g1", "x": 338, "y": 28, "w": 75, "h": 180, "letter": "b", "letter_x": 330, "letter_y": 18},
+    {"id": "b2", "file_key": "g2", "x": 418, "y": 28, "w": 75, "h": 180},
+    {"id": "b3", "file_key": "g3", "x": 498, "y": 28, "w": 75, "h": 180},
+    {"id": "b4", "file_key": "g4", "x": 578, "y": 28, "w": 75, "h": 180}
+  ],
+  "file_map": {
+    "d1": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G5_B5_D1_env_1.svg",
+    "d5": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G5_B5_D5_env_1.svg",
+    "d7": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G5_B5_D7_env_1.svg",
+    "d9": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G5_B5_D9_env_1.svg",
+    "g1": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G10000.0_B5_D2_env_1.svg",
+    "g2": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G10000.0_B5_D3_env_1.svg",
+    "g3": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G5_B1_D8_env_1.svg",
+    "g4": "code_Rich/figs/4_place_fields_2d/main/4_place_fields_N2000_Q0.1_G15_B0.1_D6_env_1.svg"
+  }
+}
