@@ -1,8 +1,7 @@
-# Large / private manuscript & raw data (keep folder placeholders)
+# Large / private manuscript & raw data
 /data/**
 !/data/.gitkeep
-/paper_overleaf_repo/**
-!/paper_overleaf_repo/.gitkeep
+/paper_overleaf_repo/
 
 # Local tooling
 .cursor/
