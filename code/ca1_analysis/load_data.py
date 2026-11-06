@@ -93,5 +93,5 @@ def load_all_tunnels(root: str | None = None) -> dict[int, RateMaps]:
     """{tunnel length (m): RateMaps} for the three bat tunnels."""
     paths = tunnel_paths(root)
     if not paths:
-        raise FileNotFoundError("No CA1_bats_*m_linear.mat files in data/data_nature/ (see code/README.md).")
+        raise FileNotFoundError("No CA1_bats_*m_linear.mat files in data/data_nature/ (see README.md).")
     return {length: load_tunnel(path, length) for length, path in sorted(paths.items())}
