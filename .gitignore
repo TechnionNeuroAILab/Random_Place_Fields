@@ -1,6 +1,7 @@
-# Large / private manuscript & raw data
+# Raw datasets (not redistributed; see code/README.md) and private manuscript
 /data/**
 !/data/.gitkeep
+*.mat
 /paper_overleaf_repo/
 
 # Local tooling
