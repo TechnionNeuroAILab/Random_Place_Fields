@@ -234,16 +234,26 @@ def draw_network(ax, layers=(1, 2, None, 10), n_units=6, n_inputs=3,
                  input_labels=(r"$u_1$", r"$u_2$", r"$\vdots$"), depth_range=LAYER_RANGE,
                  unit_color=None, glyph="tanh", last_glyph=None, record=False, out_stubs=True,
                  edge_p=0.45, height=3.6, spacing=1.0, r=0.2, seed=4, layer_labels=True,
-                 edge_color="0.15", edge_lw=0.45):
+                 edge_color="0.15", edge_lw=0.45, random_stubs=False):
     """Cartoon of a feed-forward network.
 
     ``layers`` are the layer numbers drawn as columns (None draws an ellipsis). Units are
     coloured by depth unless ``unit_color`` is given (``depth_range`` is not used). The top
     unit of each column shows the transfer function ``glyph``, or ``last_glyph`` for the
-    last column; ``record=True`` adds an electrode on the last column. Returns the column
-    positions and unit heights, for adding labels in data coordinates.
+    last column; ``record=True`` adds an electrode on the last column. ``random_stubs=True``
+    gives each unit next to the ellipsis 2-3 stubs at random angles instead of a symmetric
+    pair (drawn from a separate random stream, so the other edges do not change). Returns the
+    column positions and unit heights, for adding labels in data coordinates.
     """
     rng = np.random.default_rng(seed)
+    stub_rng = np.random.default_rng(seed + 1)
+
+    def stub_offsets():
+        if not random_stubs:
+            return (-0.12, 0.12)
+        slots = stub_rng.choice(np.linspace(-0.32, 0.32, 7), stub_rng.integers(2, 4), replace=False)
+        return slots + stub_rng.uniform(-0.03, 0.03, len(slots))
+
     ys_h = np.linspace(0.0, height, n_units)
     ys_in = np.linspace(0.75 * height, 0.25 * height, n_inputs)   # u_1 on top
     cols = [("in", 0.0)]
@@ -261,11 +271,11 @@ def draw_network(ax, layers=(1, 2, None, 10), n_units=6, n_inputs=3,
         if La is None or Lb is None:                     # short stubs next to an ellipsis
             if La is not None:
                 for y in ys[i]:
-                    for dy in (-0.12, 0.12):
+                    for dy in stub_offsets():
                         edge(xa + r, y, xa + r + 0.28 * spacing, y + dy)
             if Lb is not None:
                 for y in ys[i + 1]:
-                    for dy in (-0.12, 0.12):
+                    for dy in stub_offsets():
                         edge(xb - r - 0.28 * spacing, y + dy, xb - r, y)
             continue
         for ya in ys[i]:
