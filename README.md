@@ -89,5 +89,5 @@ and additionally needs `pdflatex`, `bibtex` and `pdftoppm`.
   Fig. 3. `match_out/` holds cached statistics of the recordings and results of the scan.
 - `code/paper_style.py`: figure style shared by all notebooks.
 - `data/`: local copy of the recordings (git-ignored).
-- `sandbox/`: earlier versions of the code and exploratory analyses, kept for the record; not needed
-  to reproduce the paper.
+- `sandbox/`, `context/`: local working material (earlier code, exploratory analyses, reference
+  notes), git-ignored and not needed to reproduce the paper.

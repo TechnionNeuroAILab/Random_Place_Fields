@@ -16,3 +16,7 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# Local working material, not part of the public code
+/context/
+/sandbox/
